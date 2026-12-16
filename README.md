@@ -1,0 +1,21 @@
+# SafePact Mind · Klickbarer Prototyp
+
+Web-Prototyp der SafePact Mind App für FSJler (16–27), gebaut nach den Figma-Screens „Nur FSJ v4“.
+
+**Starten:** `index.html` im Browser öffnen (kein Build nötig).
+Auf großen Bildschirmen zeigt eine Seitenleiste alle Screens, auf dem Handy füllt die App den Bildschirm.
+
+## Was klickbar ist
+- Onboarding: Splash → Armando → Über dich → Wer sieht was → Pakt schließen → Erinnerungen
+- Tab 1 „Heute“: Stressbarometer und Check-in mit Armando auf einem Screen, das Barometer reagiert live auf die Regler
+- Tab 2 „Lernpfad“: Fortschrittspfad oder Schlicht-Modus (umschalten unter Profil)
+- Check-in → Danke & Impuls → Box-Atmung (animiert) → Wirkung
+- Barometer-Verlauf, Übungen mit Filter und Suche
+- Profil, Armando anpassen (Farben), Abend-Abschluss, Sperrbildschirm, Willkommen zurück, Rote Zone
+- Hilfe-Button auf jedem Screen mit Krisen-Nummern
+
+## Dateien
+- `index.html`, `style.css`, `app.js`: der Prototyp (reines HTML/CSS/JS)
+- `assets/`: Logo, Armando, Blattzweig
+
+Kein Konto, keine Anmeldung: Alle Eingaben werden nur lokal im Browser gespeichert (localStorage) und lassen sich unter Profil löschen. Nichts wird gesendet. Prävention und Selbstfürsorge, keine Diagnose, keine Therapie.
