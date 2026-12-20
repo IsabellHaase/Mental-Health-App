@@ -41,7 +41,9 @@ const S = {
   pakt: [true, true, false, false],
   schlicht: false, av: JSON.parse(JSON.stringify(AVATAR.DEF)), avTab: 'body', round: 2, after: 4,
   rolle: 'Sport', alter: '18–21', stil: 'Verspielt',
-  abend: ['Gehalten', null], gut: [], cat: 'Alle', mute: false
+  abend: ['Gehalten', null], gut: [], cat: 'Alle', mute: false,
+  me: { fig: 'locken', name: 'Finja' }, fsjStart: '2026-09-01', fsjEnd: '2027-08-31',
+  lessons: 2, lesIdx: 2, lesStep: 0, quiz: -1, lastImp: -1, calDay: '', cnt: { atmung: 3, pause: 4 }
 };
 const KEY = 'safepact-mind-v1';
 const DEF = JSON.parse(JSON.stringify(S));
@@ -51,6 +53,9 @@ if (!Array.isArray(S.av.extras)) S.av.extras = [];
 if (!AVATAR.BODY[S.av.body]) S.av.body = 'teal';
 if (!AVATAR.KOPF[S.av.kopf]) S.av.kopf = 'keins';
 S.av.extras = S.av.extras.filter(e => AVATAR.EXTRA[e]);
+if (!S.me || typeof S.me !== 'object') S.me = JSON.parse(JSON.stringify(DEF.me));
+if (!S.cnt) S.cnt = JSON.parse(JSON.stringify(DEF.cnt));
+S.av = JSON.parse(JSON.stringify(AVATAR.DEF)); // Armando hat einen festen Look
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const PAKT = ['Nach dem Training 15 Min. nur für mich', 'Jeden Tag 10 Minuten draußen', 'Camp-Planung endet um 21 Uhr', 'Handy weg ab 23 Uhr'];
 const PAKT_IC = ['heart', 'sun', 'moon', 'phone'];
@@ -59,8 +64,52 @@ const I3 = new Set(['home', 'pfad', 'wind', 'book', 'user', 'moon', 'bolt', 'sun
 const ic3 = (n, s = 34) => I3.has(n) ? `<img class="i3" src="assets/icons/${n}.png" width="${s}" height="${s}" alt="">` : ic(n, s);
 const kopf = (w) => AVATAR.render(S.av, { w, head: true });
 const esc = (t) => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const avName = () => esc(S.av.name || 'Armando');
-const PAKT_TAGE = 12;
+const avName = () => 'Armando';
+const uname = () => esc(S.me.name || 'du');
+// Eigene Avatar-Figuren (3D-Animationsstil)
+const FIGS = [['locken', 'Locken'], ['jonas', 'Blond'], ['sam', 'Brille'], ['amira', 'Kopftuch'], ['malik', 'Twists'], ['fuchs', 'Fuchs'], ['panda', 'Panda'], ['katze', 'Katze']];
+const fig = (w, id) => `<img class="fig" src="assets/figuren/${FIGS.some(f => f[0] === (id || S.me.fig)) ? (id || S.me.fig) : 'locken'}.png" width="${w}" height="${w}" alt="${id ? '' : 'Dein Avatar'}">`;
+// FSJ-Kalender
+const dOf = (v) => { const d = new Date(v + 'T00:00:00'); return isNaN(d) ? null : d; };
+const day0 = () => new Date(today.getFullYear(), today.getMonth(), today.getDate());
+function fsj() {
+  const a = dOf(S.fsjStart) || dOf(DEF.fsjStart), b = dOf(S.fsjEnd) || dOf(DEF.fsjEnd);
+  const total = Math.max(1, Math.round((b - a) / 864e5) + 1);
+  const left = Math.max(0, Math.round((b - day0()) / 864e5));
+  const done = Math.min(total, Math.max(0, Math.round((day0() - a) / 864e5)));
+  return { total, left, done, pct: Math.round(done / total * 100), end: b };
+}
+const cal = () => { const f = fsj(), flip = S.calDay !== today.toDateString(); S.calDay = today.toDateString();
+  return `<div class="calpage ${flip ? 'flip' : ''}" role="img" aria-label="Noch ${f.left} Tage FSJ von ${f.total}"><div class="cal-rings" aria-hidden="true"><i></i><i></i><i></i></div><div class="cal-head">FSJ-Countdown</div><b class="cal-num">${f.left}</b><span class="cal-sub">Tage noch</span></div>`; };
+// Abzeichen
+const BADGES = [
+  ['anfaenger', 'Achtsamkeits-Anfänger*in', 'Deinen ersten Check-in gemacht.', () => 34 >= 1],
+  ['atem', 'Atem-Profi', '5 Atemübungen gemacht.', () => S.cnt.atmung >= 5, () => `${S.cnt.atmung} von 5`],
+  ['tagebuch', 'Tagebuch-Held*in', '7 Einträge im Stresstagebuch.', () => S.diary.length >= 7, () => `${S.diary.length} von 7`],
+  ['fortgeschritten', 'Fortgeschrittene*r', '14 Tage im FSJ mit der App.', () => fsj().done >= 14, () => `${fsj().done} von 14`],
+  ['pause', 'Pausen-Champion', '10 Mini-Pausen eingelegt.', () => S.cnt.pause >= 10, () => `${S.cnt.pause} von 10`],
+  ['beast', 'Resilienz-Beast', '30 Tage dabeigeblieben, Pausen zählen mit.', () => fsj().done >= 30, () => `${fsj().done} von 30`],
+  ['brain', 'Brain-Master', 'Alle 8 Lektionen im Lernpfad geschafft.', () => S.lessons >= 8, () => `${S.lessons} von 8`]
+];
+// Lernpfad: Wissens-Lektionen
+const LESSONS = [
+  ['Was ist Stress eigentlich?', ['Stress ist eine normale Reaktion deines Körpers. Er macht dich bereit für eine Herausforderung: Puls und Atem werden schneller, du bist wacher.', 'Kurzer Stress kann sogar helfen, zum Beispiel vor einem Gruppenangebot. Schwierig wird es, wenn die Anspannung lange anhält und keine Erholung folgt.', 'Entscheidend ist der Wechsel von Anspannung und Entspannung. Kleine Pausen im FSJ-Alltag sind deshalb kein Luxus, sondern wichtig.'],
+    ['Wann wird Stress eher zum Problem?', ['Wenn er kurz vor einer Aufgabe auftritt', 'Wenn er lange anhält und Erholung fehlt', 'Wenn der Puls kurz steigt'], 1, 'Genau. Kurzer Stress ist normal, auf Dauer braucht dein Körper Erholung.']],
+  ['Deine Stress-Signale erkennen', ['Stress zeigt sich bei allen anders. Im Körper zum Beispiel durch Verspannungen, Kopfschmerzen, Magengrummeln oder schlechten Schlaf.', 'In Gedanken und Gefühlen: Grübeln, Gereiztheit, du bist schneller überfordert, Konzentration fällt schwer.', 'Im Verhalten: Rückzug von Freund*innen, mehr Handy oder Snacks, Pausen fallen weg. Je früher du deine Signale kennst, desto früher kannst du gegensteuern.'],
+    ['Welches ist ein typisches Stress-Signal im Verhalten?', ['Du ziehst dich von Freund*innen zurück', 'Du schläfst erholsam', 'Du hast Lust auf Neues'], 0, 'Richtig. Rückzug ist ein häufiges Signal. Gut, wenn du es bei dir bemerkst.']],
+  ['Grenzen setzen im Einsatz', ['Im FSJ willst du helfen und einen guten Eindruck machen. Trotzdem darfst du Nein sagen, wenn etwas zu viel wird oder nicht zu deinen Aufgaben gehört.', 'Hilfreich ist eine Ich-Botschaft: „Ich schaffe heute keine Spätschicht mehr, weil ich morgen früh im Seminar bin.“', 'Deine Arbeitszeiten und Aufgaben stehen in deiner Vereinbarung. Bei Unsicherheit helfen dir deine Anleitung, die pädagogische Begleitung deines Trägers oder dein Seminarteam.'],
+    ['Was hilft beim Grenzen setzen?', ['Immer Ja sagen', 'Eine klare Ich-Botschaft', 'Einfach nicht mehr hingehen'], 1, 'Genau. Eine Ich-Botschaft ist klar und trotzdem freundlich.']],
+  ['Schlaf und Erholung', ['Im Schlaf erholen sich Körper und Kopf. Junge Erwachsene brauchen meist 7 bis 9 Stunden, Jüngere oft etwas mehr.', 'Feste Zeiten helfen, auch am Wochenende. Eine Stunde vor dem Schlafen den Bildschirm runterfahren und den Tag kurz abschließen, zum Beispiel mit dem Abend-Abschluss.', 'Erholung heißt nicht nur Schlaf: Bewegung, Zeit draußen, Musik oder Freund*innen treffen laden deinen Akku auch auf.'],
+    ['Wie viel Schlaf brauchen junge Erwachsene ungefähr?', ['4 bis 5 Stunden', '7 bis 9 Stunden', '11 bis 12 Stunden'], 1, 'Richtig. 7 bis 9 Stunden sind ein guter Richtwert.']],
+  ['Schwierige Gespräche mit der Anleitung', ['Manches lässt sich nur im Gespräch klären: zu viele Aufgaben, unklare Absprachen, ein Konflikt im Team.', 'Bereite dich vor und schreib dir zwei, drei Punkte auf: Was ist passiert? Wie geht es dir damit? Was wünschst du dir?', 'Bitte um einen ruhigen Termin statt zwischen Tür und Angel. Wenn das Gespräch nicht weiterhilft, ist die pädagogische Begleitung deines Trägers für dich da.'],
+    ['Was hilft vor einem schwierigen Gespräch?', ['Zwei, drei Punkte aufschreiben', 'Spontan zwischen Tür und Angel ansprechen', 'Lieber gar nichts sagen'], 0, 'Genau. Mit ein paar Notizen bleibst du auch bei Aufregung klar.']],
+  ['Warnzeichen für Überlastung', ['Überlastung entsteht meist schleichend. Ein Warnzeichen ist zum Beispiel, wenn du über Wochen erschöpft bist, auch nach dem Wochenende.', 'Weitere Zeichen: Du fühlst dich innerlich leer, Dinge, die dir sonst Spaß machen, sind dir egal, du schläfst schlecht oder bist oft krank.', 'Diese App stellt keine Diagnose. Wenn du solche Zeichen länger bei dir bemerkst, sprich mit einer Vertrauensperson oder deiner Hausärzt*in. Das ist ein mutiger Schritt.'],
+    ['Was ist ein Warnzeichen für Überlastung?', ['Ein anstrengender Tag', 'Erschöpfung über Wochen, auch nach freien Tagen', 'Aufregung vor dem Seminar'], 1, 'Richtig. Wenn Erholung nicht mehr wirkt, ist es Zeit, mit jemandem zu reden.']],
+  ['Resilienz: was dich stärkt', ['Resilienz ist deine innere Widerstandskraft. Sie ist nicht einfach angeboren, du kannst sie trainieren.', 'Was stärkt: gute Beziehungen, auf das schauen, was du beeinflussen kannst, kleine Erfolge bemerken und freundlich mit dir selbst sein.', 'Eine einfache Übung: Schreib abends drei Dinge auf, die heute gut waren. Das Stresstagebuch fragt dich danach.'],
+    ['Stimmt das: Resilienz kann man trainieren?', ['Ja', 'Nein, man hat sie oder nicht'], 0, 'Genau. Jede kleine Übung zählt.']],
+  ['Hilfe holen ist stark', ['Niemand muss alles alleine schaffen. Sich Hilfe zu holen ist ein Zeichen von Stärke.', 'Ansprechpersonen im FSJ: deine Anleitung, die pädagogische Begleitung deines Trägers, dein Seminarteam. Außerhalb: Freund*innen, Familie, deine Hausärzt*in.', 'Wenn es dir sehr schlecht geht: krisenchat (unter 25, rund um die Uhr), TelefonSeelsorge 0800 111 0 111, im Notfall 112. Alle Nummern findest du immer unter Hilfe.'],
+    ['Wo findest du in der App die Hilfe-Nummern?', ['Nur im Profil', 'Über den Hilfe-Knopf auf jedem Screen', 'Gar nicht'], 1, 'Richtig. Der Hilfe-Knopf ist immer oben rechts.']]
+];
 // Datum: immer das echte heutige Datum
 const today = new Date();
 const fmt = (d, o) => d.toLocaleDateString('de-DE', o);
@@ -89,7 +138,7 @@ const SCREENS = {
     <div class="scr tabbed home">
       <section class="sky" id="sky" data-zone="${z.key}" aria-label="Dein Stressbarometer">
         <div class="top"><span class="date">${DATE}</span>${helpBtn()}</div>
-        <div class="sky-row"><span class="sky-av ${nod ? 'nod' : ''}">${armando(104)}</span><p class="bubble l screen">${S.done ? `Danke, Finja! ${z.sub}` : 'Hi Finja! Wie geht es dir heute? Schieb die Regler, dann zeige ich dir dein Barometer.'}</p></div>
+        <div class="sky-row"><span class="sky-av ${nod ? 'nod' : ''}">${armando(104)}</span><p class="bubble l screen">${S.done ? `Danke, ${uname()}! ${z.sub}` : `Hi ${uname()}! Wie geht es dir heute? Schieb die Regler, dann zeige ich dir dein Barometer.`}</p></div>
         <div class="screen baro"><div id="g">${gauge(z.pos, 260, 1)}</div>
         <div class="sky-read"><b id="g-l">${z.label2}</b><p class="small" id="g-s">${S.done ? 'Aus deinem Check-in von heute.' : 'Wird mit deinem Check-in von heute berechnet.'}</p><button class="link" data-go="barometer">Verlauf ansehen</button></div></div>
       </section>
@@ -102,36 +151,52 @@ const SCREENS = {
         </div>
         <button class="btn" style="margin-top:12px" data-go="danke">${S.done ? 'Check-in aktualisieren' : 'Check-in speichern'}</button>
       </section>
-      <h2 class="h3" style="margin:22px 0 4px">Heute dran</h2>
-      <div class="list">
-        <button class="item" data-go="${S.schlicht ? 'schlicht' : 'pfad'}"><span class="art">${ic3('pfad', 40)}</span><span class="grow"><b>Weiter im Lernpfad</b><br><span class="small muted">Woche 2: Grenzen spüren</span></span>›</button>
-        <button class="item" data-go="atmung"><span class="art">${ic3('wind', 40)}</span><span class="grow"><b>Box-Atmung</b><br><span class="small muted">2 Minuten, beruhigt schnell</span></span>›</button>
-        <button class="item" data-jump="impuls"><span class="art sun">${ic3('sun', 40)}</span><span class="grow"><b>Tagesimpuls</b><br><span class="small muted">Noch einmal ansehen</span></span>›</button>
-      </div>
+      <section class="card quote" aria-label="Dein Spruch">
+        <span class="art sun">${ic3('sun', 40)}</span>
+        <p>„${impulsText()}“</p>
+      </section>
       ${tabbar('start')}
     </div>`; } },
 
-  splash: { n: '01', t: 'Splash', light: false, r: () => `
-    <div class="scr splash center" style="padding-top:90px">
-      ${twig('top:30px;left:-14px;transform:rotate(-10deg)')}${twig('bottom:150px;right:-20px;transform:scaleX(-1) rotate(-20deg)')}
-      <img class="logo-img" src="assets/logo.jpg" alt="SafePact Mind Logo" style="width:210px;margin:20px auto 18px">
-      <h1>SafePact Mind</h1>
-      <p class="muted" style="margin:8px 0 0">Dein Pakt mit dir selbst.<br>Gut durchs FSJ.</p>
+  impuls: { n: 'NEU', t: 'Tagesimpuls (beim Öffnen)', r: () => `
+    <div class="scr imp-scr">
+      <div class="top"><span class="small" style="font-weight:700">${DATE}</span>${helpBtn()}</div>
       <div class="grow"></div>
-      <div class="stack">
+      <div class="center">${ic3('sun', 110)}</div>
+      <div class="screen imp-screen"><span class="small">Dein Spruch für heute</span><p id="imp-t">„${impulsText()}“</p></div>
+      <div class="grow"></div>
+      <button class="btn" data-go="start">Weiter zu Heute</button>
+      <button class="btn text" data-impsave>${S.saved.includes(impulsText()) ? '✓ Gemerkt' : 'Spruch merken'}</button>
+    </div>` },
+
+  splash: { n: '01', t: 'Splash', light: false, r: () => {
+    const side = (x, list) => list.map(([n, top, w, r, d, del]) => `<img class="leaf sway" src="assets/blaetter/${n}.png" alt="" style="${x}:-${Math.round(w * .28)}px;top:${top}px;width:${w}px;--r:${r}deg;--d:${d}s;animation-delay:-${del}s;${x === 'right' ? 'scale:-1 1;' : ''}">`).join('');
+    const fall = [['teal', 12, 26, 11, 0], ['koralle', 70, 22, 13, 3.5], ['gelb', 38, 24, 12, 7], ['mint', 84, 20, 14, 9.5], ['rosa', 24, 18, 15, 5.5]]
+      .map(([n, x, w, d, del]) => `<img class="leaf fall" src="assets/blaetter/${n}.png" alt="" style="left:${x}%;width:${w}px;--d:${d}s;animation-delay:${del}s">`).join('');
+    return `
+    <div class="scr splash center">
+      <div class="leaves" aria-hidden="true">
+        ${side('left', [['zweig', 70, 110, 18, 5.2, 0], ['salbei', 196, 62, 32, 4.4, 1.2], ['koralle', 452, 60, 52, 4.9, 2.1], ['gelb', 580, 62, 40, 5.6, .6]])}
+        ${side('right', [['teal', 120, 84, 26, 4.7, .8], ['orange', 260, 66, 44, 5.3, 1.9], ['mint', 470, 80, 30, 4.2, .3], ['rosa', 610, 60, 50, 5.8, 1.4]])}
+        ${fall}
+      </div>
+      <div class="medal"><img src="assets/logo.jpg" alt="SafePact Mind Logo" width="176" height="176"></div>
+      <h1>SafePact Mind</h1>
+      <p class="splash-sub">Dein Pakt mit dir selbst.<br>Gut durchs FSJ.</p>
+      <div class="grow"></div>
+      <div class="stack" style="position:relative">
         <button class="btn" data-go="${S.onboarded ? 'start' : 'intro'}">${S.onboarded ? 'Weiter zu Heute' : "Los geht's"}</button>
         <p class="small muted" style="margin:4px 0 0">${ic('lock', 14)} Kein Konto nötig. Alles bleibt auf deinem Handy.</p>
         <p class="small muted" style="margin:0">Prävention und Selbstfürsorge. Keine Diagnose, keine Therapie.</p>
       </div>
-    </div>` },
+    </div>`; } },
 
-  intro: { n: '02', t: 'Onboarding: Armando', r: () => `
+  intro: { n: '02', t: 'Onboarding: Willkommen', r: () => `
     <div class="scr">
       <div class="top"><span style="display:flex;gap:6px">${[1, 0, 0, 0, 0].map(a => `<i style="width:${a ? 22 : 8}px;height:8px;border-radius:9px;background:${a ? 'var(--teal-d)' : '#D8D2C4'}"></i>`).join('')}</span><button class="btn text sm" data-go="start">Überspringen</button></div>
-      <div class="bubble" style="margin:10px 40px 0 0">Hi, ich bin ${avName()}! Ich frag dich jeden Tag kurz, wie es dir geht.</div>
-      <div class="center" style="margin:6px 0">${armando(200)}</div>
+      <div class="center" style="margin:26px 0 10px"><img class="logo-img" src="assets/logo.jpg" alt="" width="190" height="190"></div>
       <h2 class="center" style="font-size:30px">30 Sekunden für dich.</h2>
-      <p class="center muted" style="margin:10px 6px 0">SafePact Mind hilft dir, im FSJ früh zu merken, wenn es zu viel wird. Ich bin kein Coach und kein Therapeut, sondern ein Begleiter, der an deine Grenzen erinnert.</p>
+      <p class="center muted" style="margin:10px 6px 0">SafePact Mind hilft dir, im FSJ früh zu merken, wenn es zu viel wird. Die App ist kein Coaching und keine Therapie, sondern eine Begleitung, die dich an deine Grenzen erinnert. Beim täglichen Check-in hilft dir Armando.</p>
       <div class="grow"></div>
       <button class="btn teal" data-go="ueber-dich" style="margin-top:16px">Weiter</button>
     </div>` },
@@ -159,7 +224,7 @@ const SCREENS = {
   privat: { n: '21', t: 'Wer sieht was', r: () => `
     <div class="scr">
       <div class="top">${back('ueber-dich')}${helpBtn()}</div>
-      <div class="row" style="gap:12px;margin-bottom:14px">${kopf(70)}<h2 style="font-size:26px">Versprochen: Das hier bleibt zwischen uns.</h2></div>
+      <div class="row" style="gap:12px;margin-bottom:14px">${ic3('heart', 56)}<h2 style="font-size:26px">Versprochen: Das hier bleibt zwischen uns.</h2></div>
       <p style="font-weight:800;margin:0 0 10px">Wer sieht deine Einträge?</p>
       <div class="stack">
         ${[['user', 'Du', 'Alles, jederzeit löschbar', 1], ['shield', 'Einsatzstelle & Träger', 'Kein Zugang, keine Berichte', 0], ['heart', 'Eltern', 'Kein Eltern-Konto nötig', 0], ['leaf', 'Armando', 'Rechnet nur auf deinem Handy', 1]].map(([i, w, d, y]) => `
@@ -181,7 +246,7 @@ const SCREENS = {
         ${PAKT.map((p, i) => `<button class="card row ${S.pakt[i] ? 'sel' : ''}" data-pakt="${i}" style="text-align:left;padding:14px">${ic(PAKT_IC[i], 20)}<span class="grow" style="font-weight:700">${p}</span><span class="check">${S.pakt[i] ? ic('check', 16, 3) : ''}</span></button>`).join('')}
         <button class="card row" data-toast="Eigene Vereinbarungen kommen in der nächsten Version." style="border-style:dashed;color:var(--teal-d);font-weight:800;justify-content:center">${ic('plus', 18)} Eigene Vereinbarung schreiben</button>
       </div>
-      <div class="row" style="margin:14px 0 6px">${kopf(54)}<div class="bubble l">${n ? 'Gute Wahl. Klein anfangen zählt.' : 'Such dir mindestens eine aus.'}</div></div>
+      <div class="row" style="margin:14px 0 6px"><div class="note-ok">${n ? 'Gute Wahl. Klein anfangen zählt.' : 'Such dir mindestens eine aus.'}</div></div>
       <div class="grow"></div>
       <button class="btn" data-go="erinnerungen" ${n ? '' : 'disabled style="opacity:.5"'}>Pakt schließen (${n} von 3)</button>
     </div>`; } },
@@ -203,39 +268,44 @@ const SCREENS = {
       </div>
     </div>` },
 
-  pfad: { n: '05', t: 'Lernpfad (2. Tab)', r: () => `
+  pfad: { n: '05', t: 'Lernpfad: Wissen (2. Tab)', r: () => {
+    const X = [50, 28, 50, 72, 50, 28, 50, 72];
+    return `
     <div class="scr tabbed">
-      <div class="top"><span class="chip">${ic('leaf', 15)} 12 Pakt-Tage</span>${helpBtn()}</div>
-      <div class="unit"><div><small>Abschnitt 1, Woche 2</small><h2>Grenzen spüren</h2></div><button class="icon-btn" style="background:rgba(255,255,255,.15)" data-go="barometer" aria-label="Barometer">${ic('chart', 20)}</button></div>
-      <div class="path">
-        <button class="node done" style="left:50%;top:14px" data-toast="Tag 10: Box-Atmung, geschafft" aria-label="Tag 10: Box-Atmung, geschafft">${ic('check', 30, 3.2)}</button>
-        <button class="node done" style="left:30%;top:104px" data-toast="Tag 11: Check-in, geschafft" aria-label="Tag 11: Check-in, geschafft">${ic('check', 30, 3.2)}</button>
-        <span class="tag" style="left:52%;top:190px">Nach dem Check-in</span>
-        <button class="node now" style="left:52%;top:214px" data-go="atmung" aria-label="Heute: Box-Atmung">${ic('star', 36, 2.4)}</button>
-        <button class="node chest" style="left:74%;top:318px" data-toast="Belohnung am Ende der Woche: neue Antenne für Armando" aria-label="Schatzkiste">${ic('gift', 46, 1.8).replace('currentColor', '#D9A043')}</button>
-        <button class="node lock" style="left:44%;top:350px" data-go="abend" aria-label="Abend-Abschluss">${ic('moon', 28)}</button>
+      <div class="top"><span class="chip">${ic3('book', 20)} ${Math.min(S.lessons, 8)} von 8 Lektionen</span>${helpBtn()}</div>
+      <div class="unit"><div><small>Dein Wissenspfad</small><h2>Verstehen, was dich stärkt</h2></div></div>
+      <p class="small muted" style="margin:10px 2px 0">Kurze Lektionen, je etwa 2 Minuten, mit einer Quizfrage am Ende.</p>
+      <div class="path" style="height:${LESSONS.length * 96 + 20}px">
+        ${LESSONS.map((l, i) => { const st = i < S.lessons ? 'done' : i === S.lessons ? 'now' : 'lock';
+          return `${st === 'now' ? `<span class="tag" style="left:${X[i]}%;top:${i * 96 - 4}px">Als Nächstes</span>` : ''}<button class="node ${st}" style="left:${X[i]}%;top:${i * 96 + 18}px" ${st === 'lock' ? `data-toast="Erst die Lektion davor abschließen."` : `data-les="${i}"`} aria-label="Lektion ${i + 1}: ${l[0]}${st === 'done' ? ', geschafft' : st === 'lock' ? ', noch gesperrt' : ''}">${st === 'done' ? ic('check', 30, 3.2) : st === 'now' ? `<b class="node-n">${i + 1}</b>` : ic('lock', 24)}</button><span class="node-t ${X[i] > 50 ? 'l' : ''}" style="left:${X[i]}%;top:${i * 96 + 38}px">${l[0]}</span>`; }).join('')}
       </div>
-      <div class="dock"><span class="art">${ic3('heart', 36)}</span><span class="grow"><b>Täglicher Check-in</b><br><span class="small muted">Schritt 1 von 3 heute, 30 Sek.</span></span><button class="btn sm" data-go="start">Start</button></div>
       ${tabbar('pfad')}
-    </div>` },
+    </div>`; } },
 
-  schlicht: { n: '22', t: 'Lernpfad: Schlicht-Modus', r: () => `
+  lektion: { n: 'NEU', t: 'Lernpfad: Lektion', r: () => {
+    const i = Math.min(Math.max(S.lesIdx, 0), LESSONS.length - 1), L = LESSONS[i], n = L[1].length, st = S.lesStep, q = L[2];
+    const dots = Array.from({ length: n + 1 }, (_, k) => `<i class="${k <= st ? 'on' : ''}"></i>`).join('');
+    const body = st < n ? `<div class="card primary lesson-card"><p>${L[1][st]}</p></div>
+      <div class="grow"></div><button class="btn" data-lesnext>${st === n - 1 ? 'Zur Quizfrage' : 'Weiter'}</button>`
+      : `<div class="card primary lesson-card"><b class="h3">${q[0]}</b>
+        <div class="stack" style="margin-top:12px">${q[1].map((o, k) => `<button class="quiz ${S.quiz === k ? (k === q[2] ? 'ok' : 'no') : ''}" data-quiz="${k}" aria-pressed="${S.quiz === k}">${o}</button>`).join('')}</div>
+        ${S.quiz === q[2] ? `<p class="small" style="margin:12px 0 0;font-weight:700;color:var(--teal-d)">${q[3]}</p>` : S.quiz >= 0 ? '<p class="small" style="margin:12px 0 0">Nicht ganz. Versuch es noch einmal.</p>' : ''}</div>
+      <div class="grow"></div>${S.quiz === q[2] ? '<button class="btn" data-lesdone>Lektion abschließen</button>' : ''}`;
+    return `
+    <div class="scr">
+      <div class="top">${back('pfad')}<span class="small muted" style="font-weight:700">Lektion ${i + 1} von ${LESSONS.length}</span>${helpBtn()}</div>
+      <h2 style="font-size:28px;margin:4px 0 10px">${L[0]}</h2>
+      <div class="lesdots" aria-hidden="true">${dots}</div>
+      ${body}
+    </div>`; } },
+
+  schlicht: { n: '22', t: 'Lernpfad: Schlicht-Modus (Liste)', r: () => `
     <div class="scr tabbed">
       <div class="top"><span class="small muted" style="font-weight:700">${DATE}</span>${helpBtn()}</div>
-      <h2 style="font-size:30px">Hallo Finja</h2>
-      <p class="muted" style="margin:4px 0 14px">Drei kleine Dinge für heute. Mehr nicht.</p>
-      <p class="small" style="font-weight:800;margin:0 0 8px">Heute</p>
-      <div class="stack">
-        ${[['checkin', 'heart', 'Check-in', '30 Sek., erledigt um 7:40', 1], ['atmung', 'wind', 'Box-Atmung', '2 Min., vor der Turngruppe', 0], ['abend', 'moon', 'Abend-Abschluss', '1 Min., ab 20 Uhr', 0]].map(([g, i, t, d, ok]) => `
-        <button class="card row ${ok ? 'sel' : ''}" data-go="${g}" style="text-align:left">${ic(i, 22)}<span class="grow"><b>${t}</b><br><span class="small muted">${d}</span></span><span class="check">${ok ? ic('check', 16, 3) : ''}</span></button>`).join('')}
-      </div>
-      <div class="card" style="margin-top:12px"><div class="row between"><b>Belastung diese Woche</b><span class="val hot" style="background:#FEF3DC;color:#9a6a12">mittel</span></div>
-        <div style="height:10px;border-radius:9px;background:#EEE8DA;margin:10px 0 6px;overflow:hidden"><div style="width:55%;height:100%;background:linear-gradient(90deg,var(--teal),var(--sun))"></div></div>
-        <span class="small muted">5 von 7 Tagen eingecheckt</span></div>
-      <div class="card" style="margin-top:12px;background:#FEF3DC;border-color:#F3DCA6">
-        <b>Stressige Woche voraus?</b>
-        <p class="small" style="margin:4px 0 10px">Camp, Seminar, Ferienfreizeit: Mach deinen Pakt 7 Tage leichter. Der Check-in bleibt.</p>
-        <button class="btn sm teal" data-toast="Leichte Woche gestartet: 7 Tage nur Check-in.">Leichte Woche starten</button>
+      <h2 style="font-size:30px">Hallo ${uname()}</h2>
+      <p class="muted" style="margin:4px 0 14px">Dein Wissen als einfache Liste, ohne Pfad.</p>
+      <div class="list">${LESSONS.map((l, i) => `
+        <button class="item" ${i <= S.lessons ? `data-les="${i}"` : 'data-toast="Erst die Lektion davor abschließen."'}><span class="art">${i < S.lessons ? ic('check', 22, 3) : i === S.lessons ? `<b>${i + 1}</b>` : ic('lock', 20)}</span><span class="grow"><b>${l[0]}</b><br><span class="small muted">${i < S.lessons ? 'Geschafft' : i === S.lessons ? 'Als Nächstes, etwa 2 Minuten' : 'Noch gesperrt'}</span></span>›</button>`).join('')}
       </div>
       ${tabbar('pfad')}
     </div>` },
@@ -305,7 +375,7 @@ const SCREENS = {
         <h3 style="font-size:24px;margin-top:4px">Box-Atmung</h3>
         <span class="small" style="opacity:.85">2 Min, beruhigt dich</span><br>
         <button class="btn sm" style="margin-top:10px;background:#fff;color:var(--teal-d);box-shadow:none" data-go="atmung">${ic('play', 14)} Jetzt starten</button>
-        <span style="position:absolute;right:-6px;bottom:-30px" aria-hidden="true">${kopf(104)}</span>
+        <span style="position:absolute;right:6px;bottom:6px" aria-hidden="true">${ic3('wind', 84)}</span>
       </div>
       <div class="tabs" style="margin:14px 0 10px">${['Alle', 'Atmen', 'Entspannen', 'Gedanken', 'Bewegung'].map(c => `<button data-cat="${c}" aria-pressed="${S.cat === c}">${c}</button>`).join('')}</div>
       <div class="list" id="exlist">${list.map(e => `
@@ -329,7 +399,7 @@ const SCREENS = {
         <span class="side-l" style="right:-22px;top:50%;transform:translateY(-50%);writing-mode:vertical-rl">4 Sek. halten</span><span class="side-l" style="left:-22px;top:50%;transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl">4 Sek. halten</span>
         <span class="side-l" style="left:50%;bottom:-24px;transform:translateX(-50%)">4 Sek. aus</span>
       </div>
-      <div class="row">${kopf(58)}<div class="bubble l">Ich atme mit dir. Ganz in deinem Tempo.</div></div>
+      <p class="center muted" style="margin:0">Atme mit. Ganz in deinem Tempo.</p>
       <div class="card row" style="margin-top:12px">${ic('bell', 20)}<span class="grow" style="font-weight:700">Mit Stimme anleiten</span><button class="tog" role="switch" aria-checked="${!S.mute}" data-tog="mute" aria-label="Mit Stimme anleiten"></button></div>
       <div class="grow"></div>
       <div class="row" style="margin-top:14px"><button class="icon-btn" id="pp" style="background:#FDE6DF;color:var(--red);flex:none" aria-label="Pause">${ic('pause', 22, 3)}</button><button class="btn" data-go="wirkung">Übung beenden</button></div>
@@ -345,7 +415,7 @@ const SCREENS = {
       <div class="card" style="margin-top:16px"><b>Deine Wirkung</b>
         <div class="row" style="justify-content:space-around;margin:10px 0"><div class="center"><span class="small muted">Vorher</span><br><b class="serif" style="font-size:40px;color:var(--red)">${S.anspannung}</b></div>${ic('arrow', 28)}<div class="center"><span class="small muted">Nachher</span><br><b class="serif" style="font-size:40px;color:var(--teal-d)">${S.after}</b></div></div>
         <p class="small" style="margin:0">${S.anspannung - S.after > 0 ? `<b>${S.anspannung - S.after} Punkte entspannter.</b> Box-Atmung wirkt bei dir gut. Ich schlag sie dir öfter vor.` : 'Heute hat es nicht viel verändert. Das ist okay, morgen probieren wir etwas anderes.'}</p></div>
-      <div class="row" style="margin-top:14px">${kopf(54)}<div class="bubble l">Das hast du dir selbst geschenkt.</div></div>
+      <p class="center" style="margin:14px 0 0;font-weight:700">Das hast du dir selbst geschenkt.</p>
       <div class="grow"></div>
       <button class="btn teal" style="margin-top:14px" data-go="start">Zurück zum Tag</button>
     </div>` },
@@ -369,8 +439,18 @@ const SCREENS = {
   profil: { n: '11', t: 'Profil', r: () => `
     <div class="scr tabbed">
       <div class="top"><span></span>${helpBtn()}</div>
-      <div class="row" style="gap:14px"><button data-go="armando" aria-label="Avatar anpassen" style="width:74px;height:74px;border-radius:50%;background:#DDF2EE;display:grid;flex:none;place-items:center;overflow:hidden">${kopf(62)}</button><div><h2 style="font-size:28px">Finja</h2><span class="small muted">FSJ seit September 2026</span></div></div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0">${[['12', 'Pakt-Tage', '#FEF3DC'], ['34', 'Check-ins', '#DDF2EE'], ['18', 'Übungen', '#FDE6DF']].map(([z, l, b]) => `<div class="card center" style="background:${b};border:0;padding:10px"><b class="serif" style="font-size:26px">${z}</b><br><span class="small">${l}</span></div>`).join('')}</div>
+      <div class="row" style="gap:14px"><button class="me-av" data-go="armando" aria-label="Avatar wählen">${fig(78)}<span class="me-edit" aria-hidden="true">${ic('plus', 14, 3)}</span></button><div><h2 style="font-size:28px">${uname()}</h2><span class="small muted">Im FSJ seit ${fmt(dOf(S.fsjStart) || dOf(DEF.fsjStart), { month: 'long', year: 'numeric' })}</span></div></div>
+      <div class="fsjbox">
+        ${cal()}
+        <div class="grow">
+          <b>Dein FSJ</b>
+          <p class="small muted" style="margin:2px 0 8px">${fsj().done} von ${fsj().total} Tagen geschafft, Ende am ${fmt(fsj().end, { day: 'numeric', month: 'long', year: 'numeric' })}.</p>
+          <div class="barbg" role="progressbar" aria-label="FSJ-Fortschritt" aria-valuenow="${fsj().pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${fsj().pct}%;background:linear-gradient(90deg,var(--teal),var(--sun))"></i></div>
+          <div class="row" style="gap:6px;margin-top:10px"><span class="chip">${ic('heart', 13)} 34 Check-ins</span><span class="chip">${BADGES.filter(b => b[3]()).length} Abzeichen</span></div>
+        </div>
+      </div>
+      <div class="row between" style="margin:18px 0 8px"><b>Meine Abzeichen</b><span class="small muted">${BADGES.filter(b => b[3]()).length} von ${BADGES.length}</span></div>
+      <div class="badges">${BADGES.map(([id, n, d, ok, pr]) => { const has = ok(); return `<button class="badge ${has ? 'on' : ''}" data-toast="${n}: ${d}${has ? ' Geschafft!' : pr ? ' Stand: ' + pr() + '.' : ''}" aria-label="${n}, ${has ? 'erreicht' : 'noch offen'}"><img src="assets/abzeichen/${id}.png" alt="" width="64" height="64"><span>${n}</span>${has ? '' : `<small>${pr ? pr() : 'offen'}</small>`}</button>`; }).join('')}</div>
       <b>Mein Pakt</b>
       <div class="list" style="margin:4px 0 14px">
         <div class="item">${ic('heart', 20)}<span class="grow small" style="font-weight:700">15 Min. nur für mich</span><span class="chip" style="background:#DDF2EE;border:0;color:var(--teal-d)">heute ✓</span></div>
@@ -378,6 +458,7 @@ const SCREENS = {
       </div>
       <b>Einstellungen</b>
       <div class="list settings" style="margin-top:4px">
+        <div class="row">${ic('leaf', 20)}<span class="grow"><b class="small">FSJ-Zeitraum</b><br><span class="dates"><input type="date" id="fsjstart" value="${esc(S.fsjStart)}" aria-label="FSJ-Beginn"> bis <input type="date" id="fsjend" value="${esc(S.fsjEnd)}" aria-label="FSJ-Ende"></span></span></div>
         <button class="row" style="text-align:left" data-go="erinnerungen">${ic('bell', 20)}<span class="grow"><b class="small">Erinnerungen</b><br><span class="small muted">8:00 &amp; 20:00</span></span>›</button>
         <div class="row">${ic('leaf', 20)}<span class="grow"><b class="small">Schlicht-Modus</b><br><span class="small muted">ohne Pfad, Kiste und Konfetti</span></span><button class="tog" role="switch" aria-checked="${S.schlicht}" data-tog="schlicht" aria-label="Schlicht-Modus"></button></div>
         <div class="row">${ic('moon', 20)}<span class="grow"><b class="small">Dunkelmodus</b></span><button class="tog" role="switch" aria-checked="false" data-toast="Dunkelmodus kommt in einer späteren Version." aria-label="Dunkelmodus"></button></div>
@@ -389,31 +470,17 @@ const SCREENS = {
       ${tabbar('profil')}
     </div>` },
 
-  armando: { n: '10', t: 'Avatar anpassen', r: () => {
-    const A = AVATAR, t = ['body', 'kopf', 'extras'].includes(S.avTab) ? S.avTab : 'body';
-    const TABS = [['body', 'Farbe'], ['kopf', 'Kopf'], ['extras', 'Extras']];
-    const SRC = { body: A.BODY, kopf: A.KOPF, extras: A.EXTRA };
-    const opts = Object.entries(SRC[t]).map(([k, v]) => {
-      const label = Array.isArray(v) ? v[0] : v;
-      const need = (Array.isArray(v) && v[3]) || (A.LOCK[t] || {})[k] || 0;
-      const locked = need > PAKT_TAGE;
-      const on = t === 'extras' ? S.av.extras.includes(k) : S.av[t] === k;
-      const prev = Object.assign({}, S.av, t === 'extras' ? { extras: [k], kopf: 'keins' } : { [t]: k });
-      const pic = t === 'body' ? `<span class="dotc" style="background:${v[1]}"></span>` : A.render(prev, { w: 60, head: t === 'kopf' || k === 'brille', label });
-      return `<button class="opt" data-av="${t}" data-val="${k}" aria-pressed="${on}" ${locked ? 'disabled' : ''}>${pic}<span>${label}</span>${locked ? `<small>${ic('lock', 11)} ab ${need} Pakt-Tagen</small>` : ''}</button>`;
-    }).join('');
-    return `
-    <div class="scr" style="background:#F2FAF8">
-      <div class="top">${back('profil')}<b class="serif" style="font-size:20px">Avatar anpassen</b><span class="chip" aria-label="${PAKT_TAGE} Pakt-Tage">${ic('leaf', 14)} ${PAKT_TAGE}</span></div>
-      <div class="center" style="position:relative">${armando(150)}
-        <button class="icon-btn" data-avrand aria-label="Zufälliger Look" style="position:absolute;right:4px;top:6px;background:#fff;border:1.5px solid var(--line)">${ic('star', 20)}</button></div>
-      <label class="row card" style="padding:4px 12px;border-radius:14px;margin:8px 0 10px"><span class="small" style="font-weight:800;flex:none">Name</span><input type="text" id="avname" maxlength="16" value="${avName()}" aria-label="Name deines Avatars" style="border:0;min-height:40px;padding:0 4px"></label>
-      <div class="tabs" role="tablist" aria-label="Kategorie" style="justify-content:center">${TABS.map(([k, l]) => `<button role="tab" data-avtab="${k}" aria-selected="${t === k}" aria-pressed="${t === k}">${l}</button>`).join('')}</div>
-      <div class="opts" style="margin-top:10px">${opts}</div>
-      <p class="center small muted" style="margin:12px 8px">${t === 'extras' ? 'Extras kannst du kombinieren.' : 'Neue Teile wachsen mit deinen Pakt-Tagen. Nichts verwelkt, wenn du mal Pause machst.'}</p>
+  armando: { n: '10', t: 'Avatar wählen', r: () => `
+    <div class="scr">
+      <div class="top">${back('profil')}<b class="serif" style="font-size:20px">Dein Avatar</b>${helpBtn()}</div>
+      <div class="center" style="margin:4px 0 6px"><span class="me-big">${fig(150)}</span></div>
+      <label class="row card" style="padding:4px 12px;border-radius:16px;margin:8px 0 12px"><span class="small" style="font-weight:700;flex:none">Dein Name</span><input type="text" id="mename" maxlength="16" value="${uname()}" aria-label="Dein Name" style="border:0;min-height:40px;padding:0 4px;box-shadow:none;background:none"></label>
+      <b class="small" style="margin:0 0 8px">Such dir eine Figur aus</b>
+      <div class="figs">${FIGS.map(([id, l]) => `<button class="opt" data-fig="${id}" aria-pressed="${S.me.fig === id}" aria-label="${l}">${fig(64, id)}<span>${l}</span></button>`).join('')}</div>
+      <p class="center small muted" style="margin:12px 8px">Dein Avatar und dein Name bleiben nur auf diesem Gerät.</p>
       <div class="grow"></div>
-      <div class="row"><button class="btn ghost" style="width:auto;padding:0 18px;flex:none" data-avreset>Zurücksetzen</button><button class="btn teal" data-go="profil" data-toast="Gespeichert, nur auf diesem Gerät">Speichern</button></div>
-    </div>`; } },
+      <button class="btn" data-go="profil" data-toast="Gespeichert, nur auf diesem Gerät">Speichern</button>
+    </div>` },
 
   tagebuch: { n: 'NEU', t: 'Stresstagebuch', r: () => {
     const st = areaStats(), max = st[0] ? st[0][1] : 1, list = S.diary.slice().sort((a, b) => b.t - a.t);
@@ -456,10 +523,10 @@ const SCREENS = {
 
   zurueck: { n: '18', t: 'Willkommen zurück: nach Pause', r: () => `
     <div class="scr">
-      <div class="center" style="margin-top:10px">${armando(150)}</div>
+      <div class="center" style="margin-top:10px">${fig(150)}</div>
       <h2 class="center" style="font-size:30px;margin-top:10px">Schön, dass du da bist.</h2>
-      <p class="center muted" style="margin:8px 4px 14px">Du warst 6 Tage nicht hier. Das ist völlig okay. Nichts ist verloren, Armando hat deine Blätter gut aufgehoben.</p>
-      <div class="row" style="justify-content:center;gap:8px"><span class="chip">${ic('leaf', 14)} 12 Pakt-Tage</span><span class="chip">${ic('heart', 14)} 34 Check-ins</span></div>
+      <p class="center muted" style="margin:8px 4px 14px">Du warst 6 Tage nicht hier. Das ist völlig okay. Nichts ist verloren, deine Einträge sind alle noch da.</p>
+      <div class="row" style="justify-content:center;gap:8px"><span class="chip">${ic('leaf', 14)} Noch ${fsj().left} FSJ-Tage</span><span class="chip">${ic('heart', 14)} 34 Check-ins</span></div>
       <b style="margin:18px 0 8px">Womit möchtest du starten?</b>
       <div class="stack">
         <button class="card row" data-go="checkin" style="text-align:left">${ic('heart', 20)}<b class="grow">Kurz einchecken, 30 Sek.</b>›</button>
@@ -471,7 +538,7 @@ const SCREENS = {
   'rote-zone': { n: '19', t: 'Home: Rote Zone (ruhiger Modus)', r: () => `
     <div class="scr tabbed red-zone">
       <div class="top"><span></span>${helpBtn()}</div>
-      <div class="row" style="align-items:flex-start">${kopf(60)}<div><h2 style="font-size:26px">Die letzten Tage waren viel.</h2></div></div>
+      <h2 style="font-size:26px">Die letzten Tage waren viel.</h2>
       <p class="muted" style="margin:8px 0 14px">Dein Barometer steht seit 5 Tagen auf Rot. Heute geht es nicht um Fortschritt, nur um Entlastung.</p>
       <div class="card" style="background:#FDE6DF;border-color:#F7C2B3"><b>Mit einem Menschen sprechen</b><p class="small" style="margin:4px 0 10px">krisenchat oder Telefonseelsorge, kostenlos und rund um die Uhr.</p><button class="btn sm coral" data-help>Hilfe-Nummern ansehen</button></div>
       <b style="margin:16px 0 8px">Kleine Entlastung für heute</b>
@@ -483,7 +550,7 @@ const SCREENS = {
       ${tabbar('start')}
     </div>` }
 };
-const ORDER = ['splash', 'intro', 'ueber-dich', 'privat', 'pakt', 'erinnerungen', 'start', 'tagebuch', 'pfad', 'checkin', 'danke', 'atmung', 'wirkung', 'barometer', 'uebungen', 'armando', 'profil', 'abend', 'sperrbildschirm', 'zurueck', 'rote-zone', 'schlicht'];
+const ORDER = ['impuls', 'splash', 'intro', 'ueber-dich', 'privat', 'pakt', 'erinnerungen', 'start', 'tagebuch', 'pfad', 'lektion', 'checkin', 'danke', 'atmung', 'wirkung', 'barometer', 'uebungen', 'armando', 'profil', 'abend', 'sperrbildschirm', 'zurueck', 'rote-zone', 'schlicht'];
 
 // ---------- Hilfe (Screen 12) ----------
 const HELP = `
@@ -526,10 +593,12 @@ const jump = document.getElementById('jump');
 let timer = null, cur = null, focusNext = false;
 
 jump.innerHTML = ORDER.map(id => `<button data-jump="${id}"><small>${SCREENS[id].n}</small>${SCREENS[id].t}</button>`).join('') +
-  `<button data-jump="hilfe"><small>12</small>Hilfe-Bereich</button><button data-jump="chat"><small>NEU</small>Chat mit Armando</button><button data-jump="impuls"><small>NEU</small>Tagesimpuls</button>`;
+  `<button data-jump="hilfe"><small>12</small>Hilfe-Bereich</button><button data-jump="chat"><small>NEU</small>Chat mit Armando</button>`;
 
 function show(id, help) {
   if (!SCREENS[id]) id = 'splash';
+  if (id === 'start' && !impSeen && !help) { impSeen = true; id = 'impuls'; }
+  if (id === 'impuls') impSeen = true;
   clearInterval(timer);
   cur = id;
   const s = SCREENS[id];
@@ -545,7 +614,6 @@ function show(id, help) {
   if (C.open && tabbed) chatRender(); else C.open = false;
   if (id === 'atmung') breathe();
   if (help) openHelp();
-  if (tabbed && S.impDay !== DAYKEY && !help) openImpuls();
 }
 const go = (id) => show(id);
 function openHelp() { if (!document.getElementById('sheet')) app.insertAdjacentHTML('beforeend', HELP); document.querySelector('#sheet [data-close]').focus(); }
@@ -606,22 +674,11 @@ const IMPULSE = [
   'Schau heute einmal bewusst in den Himmel.'
 ];
 const DAYKEY = today.toDateString();
-const dayIdx = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / 864e5);
-const impulsText = () => IMPULSE[dayIdx % IMPULSE.length];
-function openImpuls(force) {
-  if (document.getElementById('imp')) return;
-  if (!force && S.impDay === DAYKEY) return;
-  app.insertAdjacentHTML('beforeend', `
-  <div class="sheet-bg center-bg" id="imp"><div class="impcard" role="dialog" aria-modal="true" aria-labelledby="imp-t">
-    ${armando(104)}
-    <span class="small" style="font-weight:800;color:var(--teal-d)">Dein Impuls für heute</span>
-    <p class="serif" id="imp-t" style="font-size:25px;line-height:1.2;margin:8px 0 18px">„${impulsText()}“</p>
-    <button class="btn teal" data-impok>Danke, los geht's</button>
-    <button class="btn text" data-impsave>${S.saved.includes(impulsText()) ? '✓ Gemerkt' : 'Merken'}</button>
-  </div></div>`);
-  document.querySelector('#imp [data-impok]').focus();
-}
-const closeImpuls = () => { S.impDay = DAYKEY; save(); document.getElementById('imp')?.remove(); };
+let impSeen = false;
+let impIdx = Math.floor(Math.random() * IMPULSE.length);
+if (impIdx === S.lastImp) impIdx = (impIdx + 1 + Math.floor(Math.random() * (IMPULSE.length - 1))) % IMPULSE.length;
+S.lastImp = impIdx;
+const impulsText = () => IMPULSE[impIdx];
 
 // ---------- Stresstagebuch (F) ----------
 const AREAS = [['einsatz', 'Einsatzstelle', 'gespraech'], ['seminar', 'Seminar', 'pause'], ['team', 'Anleitung & Team', 'ich'], ['familie', 'Freunde & Familie', 'grenze'], ['schlaf', 'Schlaf', 'n478'], ['geld', 'Geld', 'sortieren'], ['zukunft', 'Zukunft', 'parken']];
@@ -671,7 +728,7 @@ const C = { open: false, step: 'lvl', lvl: 0, areas: [], note: '', good: '', msg
 const CRISIS = /(nicht mehr leben|will sterben|sterben will|umbringen|suizid|selbstmord|ritzen|mich verletzen|mir was antun|keinen sinn mehr|aufhören zu leben)/i;
 const bot = (h) => C.msgs.push({ a: 1, h });
 const me = (h) => C.msgs.push({ a: 0, h: esc(h) });
-function chatReset() { Object.assign(C, { step: 'lvl', lvl: 0, areas: [], note: '', good: '', msgs: [] }); bot(`Hi Finja! Schön, dass du da bist. Wie gestresst fühlst du dich gerade? 1 heißt ganz entspannt, 10 heißt total am Limit.`); }
+function chatReset() { Object.assign(C, { step: 'lvl', lvl: 0, areas: [], note: '', good: '', msgs: [] }); bot(`Hi ${uname()}! Schön, dass du da bist. Wie gestresst fühlst du dich gerade? 1 heißt ganz entspannt, 10 heißt total am Limit.`); }
 chatReset();
 function suggest() {
   const ids = []; if (C.lvl >= 7) ids.push('box');
@@ -722,8 +779,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) { if (e.target.id === 'sheet') e.target.remove(); return; }
   const d = b.dataset;
-  if (d.jump) { if (d.jump === 'hilfe') show('start', true); else if (d.jump === 'chat') { show('start'); closeImpuls(); C.open = true; chatRender(); } else if (d.jump === 'impuls') { show('start'); openImpuls(true); } else show(d.jump); return; }
-  if (d.impok !== undefined) { closeImpuls(); return; }
+  if (d.jump) { if (d.jump === 'hilfe') show('start', true); else if (d.jump === 'chat') { impSeen = true; show('start'); C.open = true; chatRender(); } else { if (d.jump === 'start') impSeen = true; show(d.jump); } return; }
   if (d.impsave !== undefined) { const t = impulsText(); if (!S.saved.includes(t)) S.saved.push(t); b.textContent = '✓ Gemerkt'; save(); toast('Im Tagebuch gemerkt'); return; }
   if (d.chatopen !== undefined) { C.open = true; chatRender(); return; }
   if (d.chatclose !== undefined) { C.open = false; chatRender(); const f = document.getElementById('fab'); if (f) { f.hidden = false; f.focus(); } return; }
@@ -742,11 +798,11 @@ document.addEventListener('click', e => {
   if (d.after) { S.after = +d.after; show(cur); return; }
   if (d.abend) { S.abend[+d.abend] = d.val; show(cur); return; }
   if (d.gut) { S.gut = S.gut.includes(d.gut) ? S.gut.filter(x => x !== d.gut) : [...S.gut, d.gut]; show(cur); return; }
-  if (d.avtab) { S.avTab = d.avtab; show(cur); return; }
-  if (d.av) { if (d.av === 'extras') { const x = S.av.extras; S.av.extras = x.includes(d.val) ? x.filter(v => v !== d.val) : [...x, d.val]; } else S.av[d.av] = d.val; show(cur); return; }
-  if (d.avrand !== undefined) { const A = AVATAR, pick = (o, lock = {}) => { const ks = Object.keys(o).filter(k => !((Array.isArray(o[k]) && o[k][3] > PAKT_TAGE) || lock[k] > PAKT_TAGE)); return ks[Math.floor(Math.random() * ks.length)]; };
-    Object.assign(S.av, { body: pick(A.BODY), kopf: pick(A.KOPF, A.LOCK.kopf), extras: Object.keys(A.EXTRA).filter(() => Math.random() < .35) }); show(cur); return; }
-  if (d.avreset !== undefined) { const n = S.av.name; S.av = Object.assign(JSON.parse(JSON.stringify(AVATAR.DEF)), { name: n }); show(cur); toast('Zurück zum Standard-Look'); return; }
+  if (d.fig) { S.me.fig = d.fig; show(cur); return; }
+  if (d.les !== undefined) { S.lesIdx = +d.les; S.lesStep = 0; S.quiz = -1; go('lektion'); return; }
+  if (d.lesnext !== undefined) { S.lesStep++; show(cur); return; }
+  if (d.quiz !== undefined) { S.quiz = +d.quiz; show(cur); return; }
+  if (d.lesdone !== undefined) { if (S.lesIdx === S.lessons) S.lessons = Math.min(8, S.lessons + 1); go('pfad'); toast(S.lessons >= 8 ? 'Alle Lektionen geschafft: Brain-Master!' : 'Lektion geschafft. Die nächste ist frei.'); return; }
   if (d.tog) { S[d.tog] = !S[d.tog]; save(); if (d.tog === 'schlicht') S.stil = S.schlicht ? 'Schlicht' : 'Verspielt'; b.setAttribute('aria-checked', d.tog === 'mute' ? !S.mute : S[d.tog]); if (d.tog === 'schlicht') toast(S.schlicht ? 'Schlicht-Modus an: Lernpfad zeigt jetzt die Liste' : 'Verspielt-Modus an: Lernpfad zeigt den Pfad'); return; }
   if (d.flip !== undefined) { b.setAttribute('aria-checked', b.getAttribute('aria-checked') !== 'true'); return; }
   if (d.onb !== undefined) S.onboarded = true;
@@ -757,11 +813,12 @@ document.addEventListener('input', e => {
   const k = e.target.dataset.slide;
   if (e.target.type === 'range') e.target.style.setProperty('--p', e.target.value * 10 + '%');
   if (k) { S[k] = +e.target.value; const v = document.getElementById('v-' + k); v.textContent = `${S[k]} / 10`; v.classList.toggle('hot', !!e.target.dataset.hot && S[k] >= 7); save(); if (cur === 'start') { const z = zone(); document.getElementById('g').innerHTML = gauge(z.pos, 260, 1); document.getElementById('g-l').textContent = z.label2; document.getElementById('sky').dataset.zone = z.key; } }
-  if (e.target.id === 'avname') { S.av.name = e.target.value.trim().slice(0, 16) || 'Armando'; save(); const a = document.querySelector('.scr .center .av3'); if (a) a.setAttribute('aria-label', S.av.name); }
+  if (e.target.id === 'mename') { S.me.name = e.target.value.trim().slice(0, 16) || 'du'; save(); }
+  if (e.target.id === 'fsjstart' || e.target.id === 'fsjend') { if (dOf(e.target.value)) { S[e.target.id === 'fsjstart' ? 'fsjStart' : 'fsjEnd'] = e.target.value; save(); } }
   if (e.target.id === 'exsearch') { const q = e.target.value.toLowerCase(); document.querySelectorAll('#exlist [data-name]').forEach(c => c.style.display = c.dataset.name.includes(q) ? '' : 'none'); }
 });
 document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'cform') chatText(document.getElementById('chatin').value); });
-document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (document.getElementById('sheet')) document.getElementById('sheet').remove(); else if (document.getElementById('imp')) closeImpuls(); else if (C.open) { C.open = false; chatRender(); const f = document.getElementById('fab'); if (f) f.hidden = false; } });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (document.getElementById('sheet')) document.getElementById('sheet').remove(); else if (C.open) { C.open = false; chatRender(); const f = document.getElementById('fab'); if (f) f.hidden = false; } });
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !== cur) show(h); });
 
 show(location.hash.slice(1) || 'splash');
