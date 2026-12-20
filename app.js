@@ -211,12 +211,6 @@ const SCREENS = {
       <p class="small" style="font-weight:800;margin:0 0 8px">Wie alt bist du?</p>
       ${seg('alter', ['16–17', '18–21', '22–27'])}
       <p class="small muted" style="margin:6px 0 16px">Ab 16 ohne Eltern-Konto. Kostenlos.</p>
-      <p class="small" style="font-weight:800;margin:0 0 8px">Wie soll die App aussehen?</p>
-      <div class="stack">
-        ${[['Verspielt', 'Pfad, Kiste, Armando feiert mit'], ['Schlicht', 'Nur Liste und Zahlen, ohne Konfetti']].map(([v, d]) => `
-        <button class="card row ${S.stil === v ? 'sel' : ''}" data-seg="stil" data-val="${v}" style="text-align:left"><span class="grow"><b>${v}</b><br><span class="small muted">${d}</span></span><span class="check">${S.stil === v ? ic('check', 16, 3) : ''}</span></button>`).join('')}
-      </div>
-      <p class="small muted center" style="margin:8px 0 14px">Kannst du jederzeit im Profil ändern.</p>
       <div class="grow"></div>
       <button class="btn teal" data-go="privat">Weiter</button>
     </div>` },
