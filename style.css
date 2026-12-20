@@ -417,3 +417,6 @@ label.card input[type=search]{box-shadow:none;background:none}
   92%{opacity:.9}
   100%{opacity:0;transform:translate3d(-10px,860px,0) rotateZ(300deg) rotateX(360deg)}}
 @media (prefers-reduced-motion:reduce){.leaf.fall{display:none}.leaf.sway,.medal::after{animation:none}}
+/* Splash: Knopf vor den Blättern, mit Abstand */
+.splash-cta{position:relative;z-index:2;width:100%;margin-top:18px}
+.splash-cta .btn{box-shadow:0 0 0 6px rgba(242,248,246,.85),0 6px 0 #1B6F66,0 14px 24px rgba(20,40,77,.22)}

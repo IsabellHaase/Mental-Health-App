@@ -176,15 +176,15 @@ const SCREENS = {
     return `
     <div class="scr splash center">
       <div class="leaves" aria-hidden="true">
-        ${side('left', [['zweig', 70, 110, 18, 5.2, 0], ['salbei', 196, 62, 32, 4.4, 1.2], ['koralle', 452, 60, 52, 4.9, 2.1], ['gelb', 580, 62, 40, 5.6, .6]])}
-        ${side('right', [['teal', 120, 84, 26, 4.7, .8], ['orange', 260, 66, 44, 5.3, 1.9], ['mint', 470, 80, 30, 4.2, .3], ['rosa', 610, 60, 50, 5.8, 1.4]])}
+        ${side('left', [['zweig', 70, 110, 18, 5.2, 0], ['salbei', 196, 62, 32, 4.4, 1.2], ['koralle', 452, 60, 52, 4.9, 2.1], ['gelb', 556, 46, 40, 5.6, .6]])}
+        ${side('right', [['teal', 120, 84, 26, 4.7, .8], ['orange', 260, 66, 44, 5.3, 1.9], ['mint', 470, 80, 30, 4.2, .3], ['rosa', 572, 46, 50, 5.8, 1.4]])}
         ${fall}
       </div>
       <div class="medal"><img src="assets/logo.jpg" alt="SafePact Mind Logo" width="176" height="176"></div>
       <h1>SafePact Mind</h1>
       <p class="splash-sub">Dein Pakt mit dir selbst.<br>Gut durchs FSJ.</p>
       <div class="grow"></div>
-      <div class="stack" style="position:relative">
+      <div class="stack splash-cta">
         <button class="btn" data-go="${S.onboarded ? 'start' : 'intro'}">${S.onboarded ? 'Weiter zu Heute' : "Los geht's"}</button>
         <p class="small muted" style="margin:4px 0 0">${ic('lock', 14)} Kein Konto nötig. Alles bleibt auf deinem Handy.</p>
         <p class="small muted" style="margin:0">Prävention und Selbstfürsorge. Keine Diagnose, keine Therapie.</p>
