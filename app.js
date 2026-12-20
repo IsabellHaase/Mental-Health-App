@@ -186,7 +186,7 @@ const SCREENS = {
       <div class="grow"></div>
       <div class="stack splash-cta">
         <button class="btn" data-go="${S.onboarded ? 'start' : 'intro'}">${S.onboarded ? 'Weiter zu Heute' : "Los geht's"}</button>
-        <p class="small muted" style="margin:4px 0 0">${ic('lock', 14)} Kein Konto nötig. Alles bleibt auf deinem Handy.</p>
+        <p class="small muted" style="margin:4px 0 0">${ic('lock', 14)} Kein Konto nötig. Alles bleibt auf deinem Handy,<br>geschützt mit deinem Code oder Face ID.</p>
         <p class="small muted" style="margin:0">Prävention und Selbstfürsorge. Keine Diagnose, keine Therapie.</p>
       </div>
     </div>`; } },
@@ -230,7 +230,7 @@ const SCREENS = {
         ${[['user', 'Du', 'Alles, jederzeit löschbar', 1], ['shield', 'Einsatzstelle & Träger', 'Kein Zugang, keine Berichte', 0], ['heart', 'Eltern', 'Kein Eltern-Konto nötig', 0], ['leaf', 'Armando', 'Rechnet nur auf deinem Handy', 1]].map(([i, w, d, y]) => `
         <div class="card row"><span class="hl" style="all:unset"><span style="width:38px;height:38px;border-radius:50%;background:#EFF9F6;color:var(--teal-d);display:grid;place-items:center">${ic(i, 20)}</span></span><span class="grow"><b>${w}</b><br><span class="small muted">${d}</span></span><span class="chip" style="${y ? 'background:#DDF2EE;color:var(--teal-d);border-color:#BFE5DE' : 'background:#F1EEE7;color:#6c7484'}">${y ? 'Ja' : 'Nein'}</span></div>`).join('')}
       </div>
-      <p class="small muted center" style="margin:14px 8px">Kein Konto nötig. Keine Werbung. Nichts geht an Dritte. Mit einem Tipp alles löschen.</p>
+      <p class="small muted center" style="margin:14px 8px">Kein Konto nötig. Schütze die App mit einem Code oder Face ID. Keine Werbung. Nichts geht an Dritte. Mit einem Tipp alles löschen.</p>
       <div class="grow"></div>
       <button class="btn teal" data-go="pakt">Verstanden, weiter</button>
     </div>` },
@@ -462,10 +462,10 @@ const SCREENS = {
         <button class="row" style="text-align:left" data-go="erinnerungen">${ic('bell', 20)}<span class="grow"><b class="small">Erinnerungen</b><br><span class="small muted">8:00 &amp; 20:00</span></span>›</button>
         <div class="row">${ic('leaf', 20)}<span class="grow"><b class="small">Schlicht-Modus</b><br><span class="small muted">ohne Pfad, Kiste und Konfetti</span></span><button class="tog" role="switch" aria-checked="${S.schlicht}" data-tog="schlicht" aria-label="Schlicht-Modus"></button></div>
         <div class="row">${ic('moon', 20)}<span class="grow"><b class="small">Dunkelmodus</b></span><button class="tog" role="switch" aria-checked="false" data-toast="Dunkelmodus kommt in einer späteren Version." aria-label="Dunkelmodus"></button></div>
-        <div class="row">${ic('lock', 20)}<span class="grow"><b class="small">App-Sperre mit Face ID</b></span><button class="tog" role="switch" aria-checked="true" data-flip aria-label="App-Sperre"></button></div>
+        <div class="row">${ic('lock', 20)}<span class="grow"><b class="small">App-Sperre</b><br><span class="small muted">mit Code oder Face ID</span></span><button class="tog" role="switch" aria-checked="true" data-flip aria-label="App-Sperre"></button></div>
         <button class="row" style="text-align:left" data-go="privat">${ic('shield', 20)}<span class="grow"><b class="small">Wer sieht was?</b> <span class="small muted">Nur du.</span></span>›</button>
       </div>
-      <div class="card row small" style="margin-top:12px;background:#EFF9F6;border-color:#BFE5DE">${ic('lock', 20)}<span>Kein Konto. Deine Einträge sind nur auf diesem Gerät gespeichert.</span></div>
+      <div class="card row small" style="margin-top:12px;background:#EFF9F6;border-color:#BFE5DE">${ic('lock', 20)}<span>Kein Konto. Deine Einträge sind nur auf diesem Gerät gespeichert und mit deiner App-Sperre geschützt.</span></div>
       <button class="btn text" style="color:var(--red)" data-reset>Alle meine Daten löschen</button>
       ${tabbar('profil')}
     </div>` },
