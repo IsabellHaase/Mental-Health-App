@@ -205,7 +205,7 @@ const SCREENS = {
 
   pfad: { n: '05', t: 'Lernpfad (2. Tab)', r: () => `
     <div class="scr tabbed">
-      <div class="top"><span class="row" style="gap:8px">${kopf(34)}<span class="chip">${ic('leaf', 15)} 12 Pakt-Tage</span></span>${helpBtn()}</div>
+      <div class="top"><span class="chip">${ic('leaf', 15)} 12 Pakt-Tage</span>${helpBtn()}</div>
       <div class="unit"><div><small>Abschnitt 1, Woche 2</small><h2>Grenzen spüren</h2></div><button class="icon-btn" style="background:rgba(255,255,255,.15)" data-go="barometer" aria-label="Barometer">${ic('chart', 20)}</button></div>
       <div class="path">
         <button class="node done" style="left:50%;top:14px" data-toast="Tag 10: Box-Atmung, geschafft" aria-label="Tag 10: Box-Atmung, geschafft">${ic('check', 30, 3.2)}</button>
@@ -214,12 +214,8 @@ const SCREENS = {
         <button class="node now" style="left:52%;top:214px" data-go="atmung" aria-label="Heute: Box-Atmung">${ic('star', 36, 2.4)}</button>
         <button class="node chest" style="left:74%;top:318px" data-toast="Belohnung am Ende der Woche: neue Antenne für Armando" aria-label="Schatzkiste">${ic('gift', 46, 1.8).replace('currentColor', '#D9A043')}</button>
         <button class="node lock" style="left:44%;top:350px" data-go="abend" aria-label="Abend-Abschluss">${ic('moon', 28)}</button>
-        <div style="position:absolute;left:0;top:220px;width:118px">
-          <div class="bubble small" style="font-size:12px;margin-bottom:4px">Heute nur 2 Minuten. Du schaffst das.</div>
-          ${armando(84)}
-        </div>
       </div>
-      <div class="dock">${kopf(42)}<span class="grow"><b>Täglicher Check-in</b><br><span class="small muted">Schritt 1 von 3 heute, 30 Sek.</span></span><button class="btn sm" data-go="start">Start</button></div>
+      <div class="dock"><span class="art">${ic3('heart', 36)}</span><span class="grow"><b>Täglicher Check-in</b><br><span class="small muted">Schritt 1 von 3 heute, 30 Sek.</span></span><button class="btn sm" data-go="start">Start</button></div>
       ${tabbar('pfad')}
     </div>` },
 
@@ -545,7 +541,7 @@ function show(id, help) {
   focusNext = true;
   const tbar = app.querySelector('.scr .tabbar'); if (tbar) app.appendChild(tbar); // Tab-Leiste fest am unteren Rand, scrollt nicht mit
   const tabbed = !!tbar;
-  if (tabbed) app.insertAdjacentHTML('beforeend', fab());
+  if (tabbed && id !== 'pfad' && id !== 'schlicht') app.insertAdjacentHTML('beforeend', fab());
   if (C.open && tabbed) chatRender(); else C.open = false;
   if (id === 'atmung') breathe();
   if (help) openHelp();
