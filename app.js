@@ -54,7 +54,9 @@ S.av.extras = S.av.extras.filter(e => AVATAR.EXTRA[e]);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const PAKT = ['Nach dem Training 15 Min. nur für mich', 'Jeden Tag 10 Minuten draußen', 'Camp-Planung endet um 21 Uhr', 'Handy weg ab 23 Uhr'];
 const PAKT_IC = ['heart', 'sun', 'moon', 'phone'];
-const armando = (w) => AVATAR.render(S.av, { w });
+const armando = (w) => `<span class="stand">${AVATAR.render(S.av, { w })}</span>`;
+const I3 = new Set(['home', 'pfad', 'wind', 'book', 'user', 'moon', 'bolt', 'sun', 'chat', 'heart', 'bed', 'phone']);
+const ic3 = (n, s = 34) => I3.has(n) ? `<img class="i3" src="assets/icons/${n}.png" width="${s}" height="${s}" alt="">` : ic(n, s);
 const kopf = (w) => AVATAR.render(S.av, { w, head: true });
 const esc = (t) => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const avName = () => esc(S.av.name || 'Armando');
@@ -70,11 +72,11 @@ const TOMORROW = fmt(new Date(today.getTime() + 864e5), { weekday: 'long', day: 
 const helpBtn = () => `<button class="help" data-help>${ic('heart', 15, 2.6)} Hilfe</button>`;
 const back = (to) => `<button class="icon-btn" data-go="${to}" aria-label="Zurück">${ic('back', 24)}</button>`;
 const TABS = [['start', 'home', 'Heute'], ['pfad', 'pfad', 'Lernpfad'], ['uebungen', 'wind', 'Übungen'], ['tagebuch', 'book', 'Tagebuch'], ['profil', 'user', 'Profil']];
-const tabbar = (cur) => `<nav class="tabbar" aria-label="Hauptmenü">${TABS.map(([id, i, l]) => `<button data-go="${id === 'pfad' && S.schlicht ? 'schlicht' : id}" aria-current="${cur === id}">${ic(i, 22)}<span>${l}</span></button>`).join('')}</nav>`;
+const tabbar = (cur) => `<nav class="tabbar" aria-label="Hauptmenü">${TABS.map(([id, i, l]) => `<button data-go="${id === 'pfad' && S.schlicht ? 'schlicht' : id}" aria-current="${cur === id}">${ic3(i, 34)}<span>${l}</span></button>`).join('')}</nav>`;
 const slider = (k, label, icon, lo, hi, hot) => `
   <div class="card slider">
-    <div class="row between"><span class="row" style="gap:8px;font-weight:800">${ic(icon, 20)} ${label}</span><span class="val ${hot && S[k] >= 7 ? 'hot' : ''}" id="v-${k}">${S[k]} / 10</span></div>
-    <input type="range" min="0" max="10" value="${S[k]}" data-slide="${k}" data-hot="${hot ? 1 : ''}" aria-label="${label}">
+    <div class="row between"><span class="row" style="gap:8px;font-weight:800">${ic3(icon, 28)} ${label}</span><span class="val ${hot && S[k] >= 7 ? 'hot' : ''}" id="v-${k}">${S[k]} / 10</span></div>
+    <input type="range" min="0" max="10" value="${S[k]}" style="--p:${S[k] * 10}%" data-slide="${k}" data-hot="${hot ? 1 : ''}" aria-label="${label}">
     <div class="ends"><span>${lo}</span><span>${hi}</span></div>
   </div>`;
 const seg = (key, opts, cls = '') => `<div class="seg ${cls}">${opts.map(o => `<button data-seg="${key}" data-val="${o}" aria-pressed="${S[key] === o}">${o}</button>`).join('')}</div>`;
@@ -87,24 +89,24 @@ const SCREENS = {
     <div class="scr tabbed home">
       <section class="sky" id="sky" data-zone="${z.key}" aria-label="Dein Stressbarometer">
         <div class="top"><span class="date">${DATE}</span>${helpBtn()}</div>
-        <div class="sky-row"><span class="sky-av ${nod ? 'nod' : ''}">${armando(104)}</span><p class="bubble l">${S.done ? `Danke, Finja! ${z.sub}` : 'Hi Finja! Wie geht es dir heute? Schieb die Regler, dann zeige ich dir dein Barometer.'}</p></div>
-        <div id="g">${gauge(z.pos, 300)}</div>
-        <div class="sky-read"><b id="g-l">${z.label2}</b><p class="small" id="g-s">${S.done ? 'Aus deinem Check-in von heute.' : 'Wird mit deinem Check-in von heute berechnet.'}</p><button class="link" data-go="barometer">Verlauf ansehen</button></div>
+        <div class="sky-row"><span class="sky-av ${nod ? 'nod' : ''}">${armando(104)}</span><p class="bubble l screen">${S.done ? `Danke, Finja! ${z.sub}` : 'Hi Finja! Wie geht es dir heute? Schieb die Regler, dann zeige ich dir dein Barometer.'}</p></div>
+        <div class="screen baro"><div id="g">${gauge(z.pos, 260, 1)}</div>
+        <div class="sky-read"><b id="g-l">${z.label2}</b><p class="small" id="g-s">${S.done ? 'Aus deinem Check-in von heute.' : 'Wird mit deinem Check-in von heute berechnet.'}</p><button class="link" data-go="barometer">Verlauf ansehen</button></div></div>
       </section>
       <section class="card primary">
         <div class="row between"><h2 class="h3">Check-in mit ${avName()}</h2><span class="chip ${S.done ? 'ok' : ''}">${S.done ? '✓ erledigt' : '30 Sek.'}</span></div>
         <div class="stack" style="margin-top:8px;gap:4px">
           ${[['energie', 'Energie', 'bolt', 'leer', 'voll'], ['anspannung', 'Anspannung', 'heart', 'entspannt', 'angespannt', 1], ['schlaf', 'Schlaf', 'bed', 'unruhig', 'erholsam']].map(([k, l, i, lo, hi, hot]) => `
-          <div class="slider"><div class="row between"><span class="row small" style="gap:6px;font-weight:700">${ic(i, 18)} ${l}</span><span class="val ${hot && S[k] >= 7 ? 'hot' : ''}" id="v-${k}">${S[k]} / 10</span></div>
-          <input type="range" min="0" max="10" value="${S[k]}" data-slide="${k}" data-hot="${hot ? 1 : ''}" aria-label="${l}"><div class="ends"><span>${lo}</span><span>${hi}</span></div></div>`).join('')}
+          <div class="slider"><div class="row between"><span class="row small" style="gap:6px;font-weight:700">${ic3(i, 28)} ${l}</span><span class="val ${hot && S[k] >= 7 ? 'hot' : ''}" id="v-${k}">${S[k]} / 10</span></div>
+          <input type="range" min="0" max="10" value="${S[k]}" style="--p:${S[k] * 10}%" data-slide="${k}" data-hot="${hot ? 1 : ''}" aria-label="${l}"><div class="ends"><span>${lo}</span><span>${hi}</span></div></div>`).join('')}
         </div>
         <button class="btn" style="margin-top:12px" data-go="danke">${S.done ? 'Check-in aktualisieren' : 'Check-in speichern'}</button>
       </section>
       <h2 class="h3" style="margin:22px 0 4px">Heute dran</h2>
       <div class="list">
-        <button class="item" data-go="${S.schlicht ? 'schlicht' : 'pfad'}"><span class="art">${ic('pfad', 22)}</span><span class="grow"><b>Weiter im Lernpfad</b><br><span class="small muted">Woche 2: Grenzen spüren</span></span>›</button>
-        <button class="item" data-go="atmung"><span class="art">${ic('wind', 22)}</span><span class="grow"><b>Box-Atmung</b><br><span class="small muted">2 Minuten, beruhigt schnell</span></span>›</button>
-        <button class="item" data-jump="impuls"><span class="art sun">${ic('sun', 22)}</span><span class="grow"><b>Tagesimpuls</b><br><span class="small muted">Noch einmal ansehen</span></span>›</button>
+        <button class="item" data-go="${S.schlicht ? 'schlicht' : 'pfad'}"><span class="art">${ic3('pfad', 40)}</span><span class="grow"><b>Weiter im Lernpfad</b><br><span class="small muted">Woche 2: Grenzen spüren</span></span>›</button>
+        <button class="item" data-go="atmung"><span class="art">${ic3('wind', 40)}</span><span class="grow"><b>Box-Atmung</b><br><span class="small muted">2 Minuten, beruhigt schnell</span></span>›</button>
+        <button class="item" data-jump="impuls"><span class="art sun">${ic3('sun', 40)}</span><span class="grow"><b>Tagesimpuls</b><br><span class="small muted">Noch einmal ansehen</span></span>›</button>
       </div>
       ${tabbar('start')}
     </div>`; } },
@@ -208,7 +210,7 @@ const SCREENS = {
       <div class="path">
         <button class="node done" style="left:50%;top:14px" data-toast="Tag 10: Box-Atmung, geschafft" aria-label="Tag 10: Box-Atmung, geschafft">${ic('check', 30, 3.2)}</button>
         <button class="node done" style="left:30%;top:104px" data-toast="Tag 11: Check-in, geschafft" aria-label="Tag 11: Check-in, geschafft">${ic('check', 30, 3.2)}</button>
-        <span class="tag" style="left:52%;top:190px">NACH DEM CHECK-IN</span>
+        <span class="tag" style="left:52%;top:190px">Nach dem Check-in</span>
         <button class="node now" style="left:52%;top:214px" data-go="atmung" aria-label="Heute: Box-Atmung">${ic('star', 36, 2.4)}</button>
         <button class="node chest" style="left:74%;top:318px" data-toast="Belohnung am Ende der Woche: neue Antenne für Armando" aria-label="Schatzkiste">${ic('gift', 46, 1.8).replace('currentColor', '#D9A043')}</button>
         <button class="node lock" style="left:44%;top:350px" data-go="abend" aria-label="Abend-Abschluss">${ic('moon', 28)}</button>
@@ -312,7 +314,7 @@ const SCREENS = {
       <div class="tabs" style="margin:14px 0 10px">${['Alle', 'Atmen', 'Entspannen', 'Gedanken', 'Bewegung'].map(c => `<button data-cat="${c}" aria-pressed="${S.cat === c}">${c}</button>`).join('')}</div>
       <div class="list" id="exlist">${list.map(e => `
         <button class="item" data-name="${e[1].toLowerCase()}" ${e[1] === 'Box-Atmung' ? 'data-go="atmung"' : `data-toast="${e[5] ? 'Plus-Übung: kommt später' : 'Diese Übung ist im Prototyp noch nicht ausgebaut.'}"`}>
-          <span class="art" style="background:${e[3]}">${ic(e[4], 22, 1.8)}</span>
+          <span class="art">${ic3(e[4], 40)}</span>
           <span class="grow"><b>${e[1]}</b>${e[5] ? '<span class="plus">Plus</span>' : ''}<br><span class="small muted">${e[2]}</span></span>›
         </button>`).join('')}</div>
       ${tabbar('uebungen')}
@@ -475,7 +477,7 @@ const SCREENS = {
       <div class="top"><span></span>${helpBtn()}</div>
       <div class="row" style="align-items:flex-start">${kopf(60)}<div><h2 style="font-size:26px">Die letzten Tage waren viel.</h2></div></div>
       <p class="muted" style="margin:8px 0 14px">Dein Barometer steht seit 5 Tagen auf Rot. Heute geht es nicht um Fortschritt, nur um Entlastung.</p>
-      <div class="card" style="background:#FDE6DF;border-color:#F7C2B3"><b>Mit einem Menschen sprechen</b><p class="small" style="margin:4px 0 10px">krisenchat oder Telefonseelsorge, kostenlos und rund um die Uhr.</p><button class="btn sm" data-help>Hilfe-Nummern ansehen</button></div>
+      <div class="card" style="background:#FDE6DF;border-color:#F7C2B3"><b>Mit einem Menschen sprechen</b><p class="small" style="margin:4px 0 10px">krisenchat oder Telefonseelsorge, kostenlos und rund um die Uhr.</p><button class="btn sm coral" data-help>Hilfe-Nummern ansehen</button></div>
       <b style="margin:16px 0 8px">Kleine Entlastung für heute</b>
       <div class="stack">
         <button class="card row" style="text-align:left" data-go="atmung">${ic('moon', 20)}<span class="grow"><b>4-7-8 Atmung</b><br><span class="small muted">3 Min, beruhigt vor dem Schlafen</span></span>›</button>
@@ -493,11 +495,11 @@ const HELP = `
     <div class="row" style="gap:12px"><span style="width:44px;height:44px;border-radius:50%;background:#FDE6DF;color:var(--red);display:grid;place-items:center;flex:none">${ic('heart', 22)}</span><div><h2 id="h-t" style="font-size:24px">Du bist nicht allein</h2><span class="small muted">Hilfe ist kostenlos und rund um die Uhr da.</span></div></div>
     <p class="small" style="margin:12px 0">Wenn es gerade zu viel ist, sprich oder schreib mit einem Menschen. Anonym, und niemand aus deiner Einsatzstelle erfährt davon.</p>
     <div class="stack">
-      <div class="hl"><span class="ic">${ic('chat', 18)}</span><span><span class="small muted">krisenchat, unter 25, rund um die Uhr</span><b>WhatsApp oder SMS</b></span><a href="https://krisenchat.de" target="_blank" rel="noopener">Schreiben</a></div>
-      <div class="hl"><span class="ic">${ic('phone', 18)}</span><span><span class="small muted">Telefonseelsorge</span><b>0800 111 0 111</b></span><a href="tel:08001110111">Anrufen</a></div>
-      <div class="hl"><span class="ic">${ic('phone', 18)}</span><span><span class="small muted">Nummer gegen Kummer, Mo–Sa 14–20 Uhr</span><b>116 111</b></span><a href="tel:116111">Anrufen</a></div>
-      <div class="hl"><span class="ic">${ic('phone', 18)}</span><span><span class="small muted">Ärztlicher Bereitschaftsdienst</span><b>116 117</b></span><a href="tel:116117">Anrufen</a></div>
-      <div class="hl sos"><span class="ic">${ic('phone', 18)}</span><span><span class="small">Notruf bei Lebensgefahr</span><b>112</b></span><a href="tel:112">Anrufen</a></div>
+      <div class="hl"><span class="ic">${ic3('chat', 30)}</span><span><span class="small muted">krisenchat, unter 25, rund um die Uhr</span><b>WhatsApp oder SMS</b></span><a href="https://krisenchat.de" target="_blank" rel="noopener">Schreiben</a></div>
+      <div class="hl"><span class="ic">${ic3('phone', 30)}</span><span><span class="small muted">Telefonseelsorge</span><b>0800 111 0 111</b></span><a href="tel:08001110111">Anrufen</a></div>
+      <div class="hl"><span class="ic">${ic3('phone', 30)}</span><span><span class="small muted">Nummer gegen Kummer, Mo–Sa 14–20 Uhr</span><b>116 111</b></span><a href="tel:116111">Anrufen</a></div>
+      <div class="hl"><span class="ic">${ic3('phone', 30)}</span><span><span class="small muted">Ärztlicher Bereitschaftsdienst</span><b>116 117</b></span><a href="tel:116117">Anrufen</a></div>
+      <div class="hl sos"><span class="ic">${ic3('phone', 30)}</span><span><span class="small">Notruf bei Lebensgefahr</span><b>112</b></span><a href="tel:112">Anrufen</a></div>
     </div>
     <p class="small center" style="margin:12px 0"><a href="https://www.therapie.de/psychotherapie/" target="_blank" rel="noopener" style="color:var(--teal-d);font-weight:800">${ic('search', 14)} Psychotherapeut*innen in deiner Nähe finden</a></p>
     <button class="btn ghost" data-close>Schließen</button>
@@ -510,11 +512,12 @@ function zone() {
   if (load >= 4) return { key: 'gelb', short: 'Zone Gelb', label: 'Zone Gelb: 3. Tag in Folge', label2: 'Gelb: Reserven sinken', sub: 'Kein Grund zur Sorge, aber ein guter Moment für mehr Pausen.', text: 'Heute klingt nach einem vollen Tag. Das ist okay. Lass uns gut auf deine Reserven achten.', bg: '#FEF3DC', bd: '#F3DCA6', pos: .55 };
   return { key: 'gruen', short: 'Zone Grün', label: 'Zone Grün: gut aufgestellt', label2: 'Grün: Reserven sind gut', sub: 'Schön! Behalte deine kleinen Pausen bei.', text: 'Klingt nach einem guten Tag. Genieß ihn.', bg: '#DDF2EE', bd: '#BFE5DE', pos: .2 };
 }
-function gauge(p, w = 240) {
+function gauge(p, w = 240, dark = 0) {
+  const nd = dark ? '#E8FFFB' : '#14284D';
   const a = Math.PI * (1 - p), cx = 120, cy = 112, r = 86;
   const arc = (f, t, c) => { const x1 = cx + r * Math.cos(Math.PI * (1 - f)), y1 = cy - r * Math.sin(Math.PI * (1 - f)), x2 = cx + r * Math.cos(Math.PI * (1 - t)), y2 = cy - r * Math.sin(Math.PI * (1 - t)); return `<path d="M${x1} ${y1} A${r} ${r} 0 0 1 ${x2} ${y2}" stroke="${c}" stroke-width="22" fill="none"/>`; };
   return `<svg class="gauge" width="${w}" height="${Math.round(w * 132 / 240)}" viewBox="0 0 240 132" role="img" aria-label="Barometer, Zeiger auf ${p < .34 ? 'Grün' : p < .67 ? 'Gelb' : 'Rot'}">${arc(0, .34, '#5CC4B5')}${arc(.34, .67, '#F8C46A')}${arc(.67, 1, '#EF7B5E')}
-    <line x1="${cx}" y1="${cy}" x2="${cx + 70 * Math.cos(a)}" y2="${cy - 70 * Math.sin(a)}" stroke="#14284D" stroke-width="6" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="10" fill="#14284D"/></svg>`;
+    <line x1="${cx}" y1="${cy}" x2="${cx + 70 * Math.cos(a)}" y2="${cy - 70 * Math.sin(a)}" stroke="${nd}" stroke-width="6" stroke-linecap="round"${dark ? ' style="filter:drop-shadow(0 0 4px #7DF3E6)"' : ''}/><circle cx="${cx}" cy="${cy}" r="10" fill="${nd}"/></svg>`;
 }
 function face(i) {
   const m = ['M8 17c2-2 6-2 8 0', 'M8 16.5c2-1 6-1 8 0', 'M8 16h8', 'M8 15c2 1.5 6 1.5 8 0', 'M8 14.5c2 2.5 6 2.5 8 0'][i];
@@ -756,7 +759,8 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => {
   const k = e.target.dataset.slide;
-  if (k) { S[k] = +e.target.value; const v = document.getElementById('v-' + k); v.textContent = `${S[k]} / 10`; v.classList.toggle('hot', !!e.target.dataset.hot && S[k] >= 7); save(); if (cur === 'start') { const z = zone(); document.getElementById('g').innerHTML = gauge(z.pos, 300); document.getElementById('g-l').textContent = z.label2; document.getElementById('sky').dataset.zone = z.key; } }
+  if (e.target.type === 'range') e.target.style.setProperty('--p', e.target.value * 10 + '%');
+  if (k) { S[k] = +e.target.value; const v = document.getElementById('v-' + k); v.textContent = `${S[k]} / 10`; v.classList.toggle('hot', !!e.target.dataset.hot && S[k] >= 7); save(); if (cur === 'start') { const z = zone(); document.getElementById('g').innerHTML = gauge(z.pos, 260, 1); document.getElementById('g-l').textContent = z.label2; document.getElementById('sky').dataset.zone = z.key; } }
   if (e.target.id === 'avname') { S.av.name = e.target.value.trim().slice(0, 16) || 'Armando'; save(); const a = document.querySelector('.scr .center .av3'); if (a) a.setAttribute('aria-label', S.av.name); }
   if (e.target.id === 'exsearch') { const q = e.target.value.toLowerCase(); document.querySelectorAll('#exlist [data-name]').forEach(c => c.style.display = c.dataset.name.includes(q) ? '' : 'none'); }
 });

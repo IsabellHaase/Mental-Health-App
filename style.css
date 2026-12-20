@@ -249,3 +249,93 @@ input[type=text],input[type=email],input[type=password],input[type=search]{width
 .plus{font-size:11px;font-weight:700;letter-spacing:0}
 .btn{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:17px;letter-spacing:-.01em}
 @media (prefers-reduced-motion:reduce){.sky{transition:none}}
+
+/* ===== 3D-Stil passend zu Armando (Dez. 2026) ===== */
+:root{--glow:#7DF3E6;--screen:#0E1C38;--bezel:#5CC4B5}
+/* Karten: matte Gehäuse-Flächen mit Licht von oben */
+.card{border:0;border-radius:24px;background:linear-gradient(180deg,#FFFFFF 0%,#F3F9F7 100%);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -2px 0 rgba(20,40,77,.05),0 2px 4px rgba(20,40,77,.06),0 10px 24px rgba(20,40,77,.08)}
+.card.primary{border-radius:28px;box-shadow:inset 0 1.5px 0 #fff,inset 0 -3px 0 rgba(20,40,77,.06),0 3px 6px rgba(20,40,77,.07),0 16px 34px rgba(20,40,77,.12)}
+.card.sel{background:linear-gradient(180deg,#F2FBF9,#DDF2EE);box-shadow:inset 0 0 0 2px var(--teal),0 8px 18px rgba(27,111,102,.15)}
+/* Knöpfe: glänzende Bauteile in Teal, Koralle nur für Hilfe/Warnung */
+.btn{background:linear-gradient(180deg,#6FD3C4 0%,#2E9C8E 52%,#1B6F66 100%);color:#fff;border:0;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.12),0 4px 0 #0F4C45,0 10px 20px rgba(27,111,102,.32);text-shadow:0 1px 1px rgba(0,0,0,.18)}
+.btn:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 1px 0 #0F4C45,0 4px 10px rgba(27,111,102,.25)}
+.btn.teal{background:linear-gradient(180deg,#6FD3C4 0%,#2E9C8E 52%,#1B6F66 100%)}
+.btn.ghost{background:linear-gradient(180deg,#fff,#EEF5F3);color:var(--navy);border:0;box-shadow:inset 0 1.5px 0 #fff,0 0 0 2px rgba(20,40,77,.12),0 6px 14px rgba(20,40,77,.08);text-shadow:none}
+.btn.text{background:none;box-shadow:none;text-shadow:none}
+.btn.coral{background:linear-gradient(180deg,#F79A80,#EF7B5E 55%,#D9573A);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 4px 0 #A9442C,0 10px 18px rgba(217,87,58,.3)}
+.help{background:linear-gradient(180deg,#FFF1EC,#FCD9CE);border:0;box-shadow:inset 0 1.5px 0 #fff,0 0 0 1.5px #F4B9A8,0 4px 10px rgba(217,87,58,.18)}
+.chip,.val{box-shadow:inset 0 1px 0 #fff,0 1px 3px rgba(20,40,77,.08)}
+/* Glas-Display wie Armandos Gesicht */
+.screen{position:relative;background:radial-gradient(130% 100% at 25% 0%,#26467A 0%,#11224A 45%,var(--screen) 100%);color:#D9FFFA;border-radius:26px;
+  box-shadow:0 0 0 6px var(--bezel),0 0 0 7.5px rgba(20,40,77,.22),inset 0 0 0 1px rgba(125,243,230,.15),inset 0 18px 30px rgba(255,255,255,.06),0 14px 30px rgba(20,40,77,.28)}
+.screen::before{content:"";position:absolute;inset:6px 10px auto 10px;height:38%;border-radius:20px 20px 60% 60%/20px 20px 30% 30%;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0));pointer-events:none}
+.screen .glow,.screen b{color:var(--glow);text-shadow:0 0 12px rgba(125,243,230,.55)}
+.screen .small,.screen p{color:#BFE9E3}
+.screen .link{color:var(--glow)}
+.sky-row .bubble.screen{background:radial-gradient(130% 100% at 25% 0%,#26467A 0%,#11224A 50%,var(--screen) 100%);color:#E6FFFB;margin:0 0 46px 8px;border-radius:22px;font-size:15px;padding:13px 15px}
+.sky-row .bubble.screen.l::before{display:none}
+.baro{margin:8px 0 0;padding:14px 12px 14px}
+.baro .gauge{margin:0 auto}
+.baro .sky-read b{font-size:22px}
+/* Regler: Rille + Gelenk-Knopf */
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:34px}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:9px;background:linear-gradient(90deg,#5CC4B5 var(--p,50%),#DCE8E5 var(--p,50%));box-shadow:inset 0 2px 3px rgba(20,40,77,.22)}
+input[type=range]::-moz-range-track{height:12px;border-radius:9px;background:#DCE8E5;box-shadow:inset 0 2px 3px rgba(20,40,77,.22)}
+input[type=range]::-moz-range-progress{height:12px;border-radius:9px;background:#5CC4B5}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4A6494 0%,#14284D 55%,#0A1530 100%);border:4px solid #5CC4B5;box-shadow:0 3px 6px rgba(20,40,77,.35),inset 0 1px 1px rgba(255,255,255,.4)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4A6494 0%,#14284D 55%,#0A1530 100%);border:4px solid #5CC4B5;box-shadow:0 3px 6px rgba(20,40,77,.35)}
+input[type=range]:focus-visible{outline:3px solid var(--coral);outline-offset:2px;border-radius:12px}
+/* Schwebende Tab-Leiste */
+.tabbar{left:10px;right:10px;bottom:10px;height:74px;border:0;border-radius:28px;padding:6px 4px 8px;background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(240,248,246,.96));
+  box-shadow:inset 0 1.5px 0 #fff,0 -1px 0 rgba(20,40,77,.04),0 10px 30px rgba(20,40,77,.18);backdrop-filter:blur(10px)}
+.tabbar button{position:relative;gap:1px;color:#6B7C93}
+.tabbar button img{width:34px;height:34px;object-fit:contain;filter:saturate(.35) opacity(.75);transition:transform .2s,filter .2s}
+.tabbar button[aria-current=true]{color:var(--navy)}
+.tabbar button[aria-current=true] img{filter:none;transform:translateY(-3px) scale(1.12)}
+.tabbar button[aria-current=true]::after{content:"";position:absolute;bottom:-3px;width:6px;height:6px;border-radius:50%;background:var(--glow);box-shadow:0 0 8px 2px rgba(125,243,230,.8)}
+.tabbar button[aria-current=true] svg{background:none}
+.scr.tabbed{padding-bottom:180px;scroll-padding-bottom:180px}
+#fab{bottom:96px;background:radial-gradient(circle at 35% 25%,#fff,#E3F2EF);border:0;box-shadow:0 0 0 4px var(--bezel),0 10px 22px rgba(20,40,77,.3)}
+/* 3D-Icons */
+.i3{display:inline-block;object-fit:contain;flex:none;vertical-align:middle}
+.list .art{background:linear-gradient(180deg,#FFFFFF,#E9F4F1);box-shadow:inset 0 1.5px 0 #fff,0 3px 8px rgba(20,40,77,.10);width:52px;height:52px;border-radius:16px}
+.list .art .i3{width:40px;height:40px}
+.list .art.sun{background:linear-gradient(180deg,#FFFDF5,#FCEBC4)}
+/* Lernpfad-Knoten als 3D-Knöpfe */
+.node.done{background:radial-gradient(circle at 35% 28%,#FFE3A3 0%,#F8C46A 45%,#D99A35 100%);box-shadow:inset 0 3px 0 rgba(255,255,255,.5),0 6px 0 #B97F25,0 12px 18px rgba(185,127,37,.3)}
+.node.now{background:radial-gradient(circle at 35% 28%,#9BE6DA 0%,#5CC4B5 45%,#2E9C8E 100%);box-shadow:inset 0 3px 0 rgba(255,255,255,.5),0 7px 0 var(--teal-d),0 0 0 10px rgba(92,196,181,.22),0 16px 24px rgba(27,111,102,.3)}
+.node.lock{background:radial-gradient(circle at 35% 28%,#F2F6F5 0%,#DCE6E4 50%,#BFCFCB 100%);box-shadow:inset 0 3px 0 rgba(255,255,255,.6),0 6px 0 #A8BBB7,0 10px 14px rgba(20,40,77,.12)}
+.unit{background:linear-gradient(180deg,#2E9C8E,#1B6F66);box-shadow:inset 0 2px 0 rgba(255,255,255,.25),0 4px 0 #0F4C45,0 12px 24px rgba(27,111,102,.3)}
+.dock{border:0;background:linear-gradient(180deg,#fff,#F3F9F7);box-shadow:inset 0 1.5px 0 #fff,0 8px 20px rgba(20,40,77,.10)}
+/* Armando mit Bodenschatten */
+.stand{position:relative;display:inline-block}
+.stand::after{content:"";position:absolute;left:18%;right:18%;bottom:-4px;height:16px;border-radius:50%;background:radial-gradient(closest-side,rgba(20,40,77,.28),rgba(20,40,77,0));z-index:-1}
+/* Chat im Display-Stil */
+.msg.a{background:radial-gradient(130% 100% at 20% 0%,#26467A,#11224A 55%,var(--screen));color:#E6FFFB;border:0;box-shadow:0 0 0 3px var(--bezel),0 6px 14px rgba(20,40,77,.2)}
+.msg.a b{color:var(--glow)}
+.msg.a .mcard{background:rgba(125,243,230,.12);color:#E6FFFB}
+.msg.u{background:linear-gradient(180deg,#2E9C8E,#1B6F66);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3),0 4px 10px rgba(27,111,102,.25)}
+.hl{border:0;background:linear-gradient(180deg,#fff,#F3F9F7);box-shadow:inset 0 1.5px 0 #fff,0 6px 16px rgba(20,40,77,.08)}
+.hl.sos{background:linear-gradient(180deg,#FFF3EF,#FCDCD2)}
+.impcard{background:linear-gradient(180deg,#fff,#EEF7F5);box-shadow:inset 0 2px 0 #fff,0 0 0 6px var(--bezel),0 24px 50px rgba(0,0,0,.35)}
+.opt{border:0;background:linear-gradient(180deg,#fff,#F1F8F6);box-shadow:inset 0 1.5px 0 #fff,0 0 0 1.5px rgba(20,40,77,.1),0 4px 10px rgba(20,40,77,.07)}
+.opt[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--teal-d),0 6px 14px rgba(27,111,102,.2);background:linear-gradient(180deg,#F2FBF9,#DDF2EE)}
+.tabs button,.seg button{border:0;background:linear-gradient(180deg,#fff,#EEF5F3);box-shadow:inset 0 1.5px 0 #fff,0 0 0 1.5px rgba(20,40,77,.1),0 3px 8px rgba(20,40,77,.06)}
+.tabs button[aria-pressed=true],.seg button[aria-pressed=true]{background:linear-gradient(180deg,#2E9C8E,#1B6F66);color:#fff;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3),0 3px 0 #0F4C45}
+.tog{background:linear-gradient(180deg,#B8CAC6,#D3E0DD);box-shadow:inset 0 2px 3px rgba(20,40,77,.25)}
+.tog[aria-checked=true]{background:linear-gradient(180deg,#1B6F66,#2E9C8E)}
+.tog::after{background:radial-gradient(circle at 35% 30%,#fff,#E3ECEA);box-shadow:0 2px 4px rgba(20,40,77,.35)}
+input[type=text],input[type=search]{border:0;background:linear-gradient(180deg,#F3F8F7,#fff);box-shadow:inset 0 2px 4px rgba(20,40,77,.12),0 0 0 1.5px rgba(20,40,77,.08)}
+label.card input[type=search]{box-shadow:none;background:none}
+.stand{isolation:isolate}
+.hl .ic{background:none;width:40px;height:40px}
+.sky-read .link{margin-top:0}
+/* Armando spricht immer über sein Display */
+.bubble{background:radial-gradient(130% 100% at 25% 0%,#26467A 0%,#11224A 50%,var(--screen) 100%);color:#E6FFFB;border:0;font-weight:400;
+  box-shadow:0 0 0 4px var(--bezel),0 0 0 5px rgba(20,40,77,.2),0 8px 18px rgba(20,40,77,.22)}
+.bubble.l::before{left:-13px;border-right-color:var(--bezel)}
+.tag{background:linear-gradient(180deg,#26467A,#14284D);box-shadow:0 0 0 2px var(--bezel),0 4px 10px rgba(20,40,77,.25);color:var(--glow);font-weight:700}
+.tabbar button img{filter:saturate(.55) opacity(.7)}
+.tabbar{box-shadow:inset 0 1.5px 0 #fff,0 10px 30px rgba(20,40,77,.18),0 22px 0 10px var(--cream)}

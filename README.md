@@ -21,6 +21,7 @@ Auf großen Bildschirmen zeigt eine Seitenleiste alle Screens, auf dem Handy fü
 ## Dateien
 - `index.html`, `style.css`, `app.js`: der Prototyp (reines HTML/CSS/JS)
 - `avatar.js`: 3D-Armando mit Farben und aufgesetzten Extras
-- `assets/`: Logo, Armando in allen Farben (ganz und Kopf), Blattzweig
+- `assets/`: Logo, Armando als 3D-Render in allen Farben (ganz und Kopf), Blattzweig
+- `assets/icons/`: 12 gerenderte 3D-Icons (Tab-Leiste, Übungen, Check-in, Hilfe)
 
 Kein Konto, keine Anmeldung: Alle Eingaben werden nur lokal im Browser gespeichert (localStorage) und lassen sich unter Profil löschen. Nichts wird gesendet. Prävention und Selbstfürsorge, keine Diagnose, keine Therapie.
